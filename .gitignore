@@ -1,0 +1,31 @@
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Cc]overs/
+Assets/Plugins/Editor/*
+!Assets/Plugins/Editor/*.meta
+*.csproj
+*.sln
+*.unityproj
+*.pidb
+*.booproj
+*.user
+*.userprefs
+*.pidb.meta
+*.booproj.meta
+*.usertasks
+*.vscode
+.vs/
+.idea/
+*.orig
+*.DS_Store
+
+# ProjectSettings can be large; keep user-specific out
+ProjectSettings/EditorBuildSettings.asset
+
+# End of https://www.gitignore.io/api/unity
