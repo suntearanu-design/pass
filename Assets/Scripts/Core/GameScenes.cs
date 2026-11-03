@@ -8,11 +8,19 @@ namespace MasakMasak.Core
     public static class GameScenes
     {
         public const string MainMenuScene = "MainMenu";
+        public const string LevelSelectScene = "Level";
         public const string GameplayScene = "Gameplay";
+
+        public static int SelectedLevel { get; set; } = 1;
 
         public static void LoadMainMenu()
         {
             UnityEngine.SceneManagement.SceneManager.LoadScene(MainMenuScene);
+        }
+
+        public static void LoadLevelSelect()
+        {
+            UnityEngine.SceneManagement.SceneManager.LoadScene(LevelSelectScene);
         }
 
         public static void LoadGameplay()

@@ -102,7 +102,7 @@ namespace MasakMasak.UI
 
         private void OnPlayClick()
         {
-            GameScenes.LoadGameplay();
+            GameScenes.LoadLevelSelect();
         }
 
         private void OnSaveClick()

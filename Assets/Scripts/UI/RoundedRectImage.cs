@@ -5,6 +5,7 @@ using UnityEngine.UI;
 namespace MasakMasak.UI
 {
     [AddComponentMenu("MasakMasak/UI/Rounded Rect Image")]
+    [RequireComponent(typeof(CanvasRenderer))]
     public class RoundedRectImage : MaskableGraphic
     {
         [SerializeField] private float cornerRadius = 16f;
