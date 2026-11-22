@@ -26,9 +26,15 @@ public class DialogueManager : MonoBehaviour
     private int currentIndex = 0;
     private bool isTyping = false;
     private Coroutine typeCoroutine;
+    private bool completionInvoked = false;
+
+    /// <summary>Dipanggil sekali ketika semua dialog selesai.</summary>
+    public event System.Action DialogueCompleted;
 
     private void Awake()
     {
+        completionInvoked = false;
+
         if (dialogues == null || dialogues.Length == 0)
         {
             dialogues = DefaultDialogues();
@@ -113,6 +119,12 @@ public class DialogueManager : MonoBehaviour
         if (dialogueText != null)
             dialogueText.text = "";
         currentIndex = 0;
+
+        if (!completionInvoked)
+        {
+            completionInvoked = true;
+            DialogueCompleted?.Invoke();
+        }
     }
 
     private static DialogueLine[] DefaultDialogues()
