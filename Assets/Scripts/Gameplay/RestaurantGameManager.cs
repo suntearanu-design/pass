@@ -1,0 +1,409 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using MasakMasak.Core;
+
+namespace MasakMasak.Gameplay
+{
+    public class RestaurantGameManager : MonoBehaviour
+    {
+        public static RestaurantGameManager Instance { get; private set; }
+
+        [Header("Level & Flow")]
+        [SerializeField] private DialogueManager dialogueManager;
+        [SerializeField] private CanvasGroup dialogueGroup;
+        [SerializeField] private CanvasGroup gameplayGroup;
+
+        [Header("Customer System")]
+        [SerializeField] private CustomerSlot[] customerSlots;
+        [SerializeField] private Sprite[] menuSprites; // Indexed by MenuId (0..8)
+        [SerializeField] private Sprite customerSprite;
+        [SerializeField] private float customerSpawnIntervalMin = 2.0f;
+        [SerializeField] private float customerSpawnIntervalMax = 4.5f;
+        [SerializeField] private float customerPatienceDuration = 30.0f;
+
+        [Header("Station Visibility by Level")]
+        [SerializeField] private GameObject[] level2Objects; // Roti, Telur, Susu
+        [SerializeField] private GameObject[] level3Objects; // Kompor, Ayam, Sayur, Nasi
+        [SerializeField] private GameObject[] level4Objects; // Yogurt, Stroberi, Blueberry
+
+        [Header("HUD")]
+        [SerializeField] private TextMeshProUGUI levelTitleText;
+        [SerializeField] private TextMeshProUGUI scoreText;
+        [SerializeField] private TextMeshProUGUI timerText;
+        [SerializeField] private TextMeshProUGUI customerCountText;
+
+        [Header("End Screens")]
+        [SerializeField] private GameObject winPanel;
+        [SerializeField] private TextMeshProUGUI winScoreText;
+        [SerializeField] private Button nextLevelButton;
+        [SerializeField] private Button levelSelectButtonWin;
+
+        [SerializeField] private GameObject losePanel;
+        [SerializeField] private TextMeshProUGUI loseReasonText;
+        [SerializeField] private Button retryButton;
+        [SerializeField] private Button levelSelectButtonLose;
+
+        private int currentLevel = 1;
+        private int currentCoins = 0;
+        private int customersServed = 0;
+        private int customersLost = 0;
+        private int targetCustomers = 4;
+        private float roundTimer = 90f;
+        private bool isGameActive = false;
+        private Coroutine spawnCoroutine;
+
+        public int CurrentLevel => currentLevel;
+        public bool IsGameActive => isGameActive;
+
+        private void Awake()
+        {
+            Instance = this;
+            EnsureMenuSprites();
+        }
+
+        private void EnsureMenuSprites()
+        {
+            if (menuSprites != null && menuSprites.Length == 9 && menuSprites[0] != null) return;
+
+            menuSprites = new Sprite[9];
+#if UNITY_EDITOR
+            menuSprites[(int)MenuId.Salad] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Background/AsetLevel1/Crops/salad_cutout.png")
+                ?? UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/salad.png");
+            menuSprites[(int)MenuId.JusJambu] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Background/AsetLevel1/Crops/juice_crop.png")
+                ?? UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/jus_jambu.png");
+            menuSprites[(int)MenuId.Sandwich] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/sandwich_144cfc9c45cf02cc8c66575c0a169dfb.jpg")
+                ?? UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/sandwich_roti.png");
+            menuSprites[(int)MenuId.Susu] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/susu_gelas.png");
+            menuSprites[(int)MenuId.Nasi] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/nasi_99a2e14443348070f66192756b90a31c.jpg");
+            menuSprites[(int)MenuId.Ayam] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/ayam_ffd19657dd416da9f3b97675d86a55cd.jpg");
+            menuSprites[(int)MenuId.Sayur] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/sayur_wmremove_transformed.jpeg");
+            menuSprites[(int)MenuId.DessertYogurt] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/dessert_yogurt_stroberry.png");
+            menuSprites[(int)MenuId.RiceBallAyamTeriyaki] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/rice_ball_6bfd5e5bf72bd0356f0fc8fe8d4dde9b.jpg");
+
+            if (customerSprite == null)
+            {
+                customerSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Characters/childcustomer.png");
+            }
+#endif
+        }
+
+        private void Start()
+        {
+            currentLevel = GameScenes.SelectedLevel > 0 ? GameScenes.SelectedLevel : 1;
+            SetupLevelTargets();
+            UpdateStationVisibility();
+
+            SetGroup(gameplayGroup, 0f, false);
+            if (winPanel != null) winPanel.SetActive(false);
+            if (losePanel != null) losePanel.SetActive(false);
+
+            if (nextLevelButton != null) nextLevelButton.onClick.AddListener(OnNextLevelClicked);
+            if (retryButton != null) retryButton.onClick.AddListener(OnRetryClicked);
+            if (levelSelectButtonWin != null) levelSelectButtonWin.onClick.AddListener(OnLevelSelectClicked);
+            if (levelSelectButtonLose != null) levelSelectButtonLose.onClick.AddListener(OnLevelSelectClicked);
+
+            if (dialogueManager != null)
+            {
+                dialogueManager.DialogueCompleted += StartGame;
+            }
+            else
+            {
+                StartGame();
+            }
+
+            if (customerSlots != null)
+            {
+                foreach (var slot in customerSlots)
+                {
+                    if (slot != null)
+                    {
+                        slot.OnCustomerLeft += HandleCustomerLeft;
+                    }
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (dialogueManager != null)
+            {
+                dialogueManager.DialogueCompleted -= StartGame;
+            }
+        }
+
+        private void UpdateStationVisibility()
+        {
+            SetObjectsActive(level2Objects, currentLevel >= 2);
+            SetObjectsActive(level3Objects, currentLevel >= 3);
+            SetObjectsActive(level4Objects, currentLevel >= 4);
+        }
+
+        private static void SetObjectsActive(GameObject[] list, bool active)
+        {
+            if (list == null) return;
+            for (int i = 0; i < list.Length; i++)
+            {
+                if (list[i] != null)
+                {
+                    list[i].SetActive(active);
+                }
+            }
+        }
+
+        private void SetupLevelTargets()
+        {
+            switch (currentLevel)
+            {
+                case 1:
+                    targetCustomers = 4;
+                    roundTimer = 75f;
+                    break;
+                case 2:
+                    targetCustomers = 5;
+                    roundTimer = 85f;
+                    break;
+                case 3:
+                    targetCustomers = 6;
+                    roundTimer = 95f;
+                    break;
+                case 4:
+                    targetCustomers = 7;
+                    roundTimer = 105f;
+                    break;
+                default:
+                    targetCustomers = 8;
+                    roundTimer = 120f;
+                    break;
+            }
+
+            UpdateHud();
+        }
+
+        public void StartGame()
+        {
+            if (isGameActive) return;
+
+            isGameActive = true;
+            SetGroup(dialogueGroup, 0f, false);
+            SetGroup(gameplayGroup, 1f, true);
+
+            UpdateHud();
+            spawnCoroutine = StartCoroutine(SpawnCustomerRoutine());
+        }
+
+        private void Update()
+        {
+            if (!isGameActive) return;
+
+            roundTimer -= Time.deltaTime;
+            if (roundTimer <= 0f)
+            {
+                roundTimer = 0f;
+                GameOver("Waktu ronde telah habis!");
+            }
+
+            if (customerSlots != null)
+            {
+                foreach (var slot in customerSlots)
+                {
+                    if (slot != null && slot.IsOccupied)
+                    {
+                        slot.TickPatience(Time.deltaTime);
+                    }
+                }
+            }
+
+            UpdateHud();
+        }
+
+        private IEnumerator SpawnCustomerRoutine()
+        {
+            yield return new WaitForSeconds(0.8f);
+
+            while (isGameActive)
+            {
+                TrySpawnCustomer();
+                float delay = Random.Range(customerSpawnIntervalMin, customerSpawnIntervalMax);
+                yield return new WaitForSeconds(delay);
+            }
+        }
+
+        private void TrySpawnCustomer()
+        {
+            if (!isGameActive) return;
+
+            CustomerSlot emptySlot = null;
+            if (customerSlots != null)
+            {
+                foreach (var slot in customerSlots)
+                {
+                    if (slot != null && !slot.IsOccupied)
+                    {
+                        emptySlot = slot;
+                        break;
+                    }
+                }
+            }
+
+            if (emptySlot == null) return;
+
+            IReadOnlyList<MenuId> unlocked = MenuCatalog.GetMenusForLevel(currentLevel);
+            if (unlocked == null || unlocked.Count == 0) return;
+
+            MenuId randomMenu = unlocked[Random.Range(0, unlocked.Count)];
+            Sprite orderSprite = GetMenuSprite(randomMenu);
+
+            emptySlot.SpawnCustomer(randomMenu, customerPatienceDuration, orderSprite, customerSprite);
+        }
+
+        public bool TryServeDish(MenuId dish)
+        {
+            if (!isGameActive || customerSlots == null) return false;
+
+            CustomerSlot targetSlot = null;
+            foreach (var slot in customerSlots)
+            {
+                if (slot != null && slot.IsOccupied && slot.CurrentOrder == dish)
+                {
+                    targetSlot = slot;
+                    break;
+                }
+            }
+
+            if (targetSlot != null)
+            {
+                targetSlot.ServeOrder();
+                return true;
+            }
+
+            return false;
+        }
+
+        private void HandleCustomerLeft(CustomerSlot slot, bool wasSatisfied)
+        {
+            if (!isGameActive) return;
+
+            if (wasSatisfied)
+            {
+                customersServed++;
+                currentCoins += 25;
+                UpdateHud();
+
+                if (customersServed >= targetCustomers)
+                {
+                    LevelVictory();
+                }
+            }
+            else
+            {
+                customersLost++;
+                UpdateHud();
+
+                if (customersLost >= 3)
+                {
+                    GameOver("3 Pelanggan kecewa dan kabur!");
+                }
+            }
+        }
+
+        public Sprite GetMenuSprite(MenuId menu)
+        {
+            EnsureMenuSprites();
+            int index = (int)menu;
+            if (menuSprites != null && index >= 0 && index < menuSprites.Length)
+            {
+                return menuSprites[index];
+            }
+            return null;
+        }
+
+        private void UpdateHud()
+        {
+            if (levelTitleText != null)
+            {
+                levelTitleText.text = $"LEVEL {currentLevel}";
+            }
+
+            if (scoreText != null)
+            {
+                scoreText.text = $"{currentCoins} KOIN";
+            }
+
+            if (timerText != null)
+            {
+                int sec = Mathf.CeilToInt(roundTimer);
+                timerText.text = $"{sec / 60:00}:{sec % 60:00}";
+            }
+
+            if (customerCountText != null)
+            {
+                customerCountText.text = $"PESANAN: {customersServed}/{targetCustomers}";
+            }
+        }
+
+        private void LevelVictory()
+        {
+            isGameActive = false;
+            if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
+
+            if (winPanel != null)
+            {
+                winPanel.SetActive(true);
+                if (winScoreText != null)
+                {
+                    winScoreText.text = $"Hebat! Kamu melayani {customersServed} pelanggan dan mendapatkan {currentCoins} Koin!";
+                }
+            }
+        }
+
+        private void GameOver(string reason)
+        {
+            isGameActive = false;
+            if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
+
+            if (losePanel != null)
+            {
+                losePanel.SetActive(true);
+                if (loseReasonText != null)
+                {
+                    loseReasonText.text = reason;
+                }
+            }
+        }
+
+        private void OnNextLevelClicked()
+        {
+            if (currentLevel < MenuCatalog.MaxLevel)
+            {
+                GameScenes.SelectedLevel = currentLevel + 1;
+                GameScenes.LoadGameplay();
+            }
+            else
+            {
+                GameScenes.LoadLevelSelect();
+            }
+        }
+
+        private void OnRetryClicked()
+        {
+            GameScenes.SelectedLevel = currentLevel;
+            GameScenes.LoadGameplay();
+        }
+
+        private void OnLevelSelectClicked()
+        {
+            GameScenes.LoadLevelSelect();
+        }
+
+        private static void SetGroup(CanvasGroup group, float alpha, bool interactable)
+        {
+            if (group == null) return;
+            group.alpha = alpha;
+            group.interactable = interactable;
+            group.blocksRaycasts = interactable;
+        }
+    }
+}

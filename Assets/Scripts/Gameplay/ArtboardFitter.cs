@@ -4,12 +4,13 @@ namespace MasakMasak.Gameplay
 {
     /// <summary>
     /// Menyesuaikan skala artboard 735x339 supaya pas di dalam Canvas.
-    /// Semua elemen di dalam artboard memakai koordinat gambar asli, jadi mudah ditata.
+    /// Mendukung alignBottom supaya meja dapur mentok ke bagian paling bawah layar.
     /// </summary>
     public class ArtboardFitter : MonoBehaviour
     {
         [SerializeField] private Vector2 referenceSize = new Vector2(735f, 339f);
         [SerializeField] private float padding = 0f;
+        [SerializeField] private bool alignBottom = true;
 
         private RectTransform rect;
         private RectTransform parentRect;
@@ -30,7 +31,7 @@ namespace MasakMasak.Gameplay
             Fit();
         }
 
-        private void Fit()
+        public void Fit()
         {
             if (rect == null || parentRect == null)
             {
@@ -44,13 +45,29 @@ namespace MasakMasak.Gameplay
                 return;
             }
 
+            // Gunakan skala yang menjaga aspek rasio dan mengisi layar dengan baik
             float scale = Mathf.Min(width / referenceSize.x, height / referenceSize.y);
             if (scale <= 0f)
             {
                 return;
             }
 
-            transform.localScale = Vector3.one * scale;
+            rect.localScale = Vector3.one * scale;
+
+            if (alignBottom)
+            {
+                rect.pivot = new Vector2(0.5f, 0f);
+                rect.anchorMin = new Vector2(0.5f, 0f);
+                rect.anchorMax = new Vector2(0.5f, 0f);
+                rect.anchoredPosition = Vector2.zero;
+            }
+            else
+            {
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchorMin = new Vector2(0.5f, 0.5f);
+                rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = Vector2.zero;
+            }
         }
     }
 }
