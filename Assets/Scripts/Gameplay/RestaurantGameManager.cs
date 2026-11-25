@@ -74,14 +74,14 @@ namespace MasakMasak.Gameplay
                 ?? UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/salad.png");
             menuSprites[(int)MenuId.JusJambu] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Background/AsetLevel1/Crops/juice_crop.png")
                 ?? UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/jus_jambu.png");
-            menuSprites[(int)MenuId.Sandwich] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/sandwich_144cfc9c45cf02cc8c66575c0a169dfb.jpg")
-                ?? UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/sandwich_roti.png");
+            menuSprites[(int)MenuId.Sandwich] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/sendwich.png")
+                ?? UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/sandwich_144cfc9c45cf02cc8c66575c0a169dfb.jpg");
             menuSprites[(int)MenuId.Susu] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/susu_gelas.png");
-            menuSprites[(int)MenuId.Nasi] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/nasi_99a2e14443348070f66192756b90a31c.jpg");
-            menuSprites[(int)MenuId.Ayam] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/ayam_ffd19657dd416da9f3b97675d86a55cd.jpg");
-            menuSprites[(int)MenuId.Sayur] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/sayur_wmremove_transformed.jpeg");
-            menuSprites[(int)MenuId.DessertYogurt] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/dessert_yogurt_stroberry.png");
-            menuSprites[(int)MenuId.RiceBallAyamTeriyaki] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/rice_ball_6bfd5e5bf72bd0356f0fc8fe8d4dde9b.jpg");
+            menuSprites[(int)MenuId.Nasi] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/nasi_piring.png");
+            menuSprites[(int)MenuId.Ayam] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/ayam_masak.png");
+            menuSprites[(int)MenuId.Sayur] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/sayur_masak.png");
+            menuSprites[(int)MenuId.DessertYogurt] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/yogurt_stroberi.png");
+            menuSprites[(int)MenuId.RiceBallAyamTeriyaki] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FoodAndDrink/rice ball.png");
 
             if (customerSprite == null)
             {
@@ -253,7 +253,29 @@ namespace MasakMasak.Gameplay
             IReadOnlyList<MenuId> unlocked = MenuCatalog.GetMenusForLevel(currentLevel);
             if (unlocked == null || unlocked.Count == 0) return;
 
-            MenuId randomMenu = unlocked[Random.Range(0, unlocked.Count)];
+            // Level 2 ke atas: pelanggan yang tadinya memesan Sayur sekarang memesan Sandwich.
+            List<MenuId> orderPool = new List<MenuId>(unlocked.Count);
+            for (int i = 0; i < unlocked.Count; i++)
+            {
+                MenuId menu = unlocked[i];
+                if (currentLevel >= 2 && menu == MenuId.Sayur)
+                {
+                    menu = MenuId.Sandwich;
+                }
+
+                // Level 4 ke atas: pelanggan yang tadinya memesan Nasi sekarang memesan Rice Ball Ayam Teriyaki.
+                if (currentLevel >= 4 && menu == MenuId.Nasi)
+                {
+                    menu = MenuId.RiceBallAyamTeriyaki;
+                }
+
+                if (!orderPool.Contains(menu))
+                {
+                    orderPool.Add(menu);
+                }
+            }
+
+            MenuId randomMenu = orderPool[Random.Range(0, orderPool.Count)];
             Sprite orderSprite = GetMenuSprite(randomMenu);
 
             emptySlot.SpawnCustomer(randomMenu, customerPatienceDuration, orderSprite, customerSprite);

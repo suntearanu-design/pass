@@ -49,6 +49,7 @@ namespace MasakMasak.Gameplay
                     {
                         burners[i].burnerButton.onClick.AddListener(() => OnBurnerClicked(index));
                     }
+                    SetupDiscard(burners[i]);
                     ResetBurner(burners[i]);
                 }
             }
@@ -88,6 +89,7 @@ namespace MasakMasak.Gameplay
             burner.isCooking = true;
             burner.isCooked = false;
             burner.cookedDish = dish;
+            SetBurnerDraggable(burner, false);
 
             if (burner.cookingProgressFill != null)
             {
@@ -125,6 +127,8 @@ namespace MasakMasak.Gameplay
             {
                 burner.foodImage.color = Color.white;
             }
+
+            SetBurnerDraggable(burner, true);
         }
 
         public void OnBurnerClicked(int index)
@@ -145,8 +149,36 @@ namespace MasakMasak.Gameplay
         {
             burner.isCooking = false;
             burner.isCooked = false;
+            SetBurnerDraggable(burner, false);
             if (burner.cookingProgressFill != null) burner.cookingProgressFill.gameObject.SetActive(false);
             if (burner.foodImage != null) burner.foodImage.gameObject.SetActive(false);
+        }
+
+        /// <summary>Masakan yang sudah matang bisa diseret dari tungku ke tempat sampah.</summary>
+        private void SetupDiscard(BurnerSlot burner)
+        {
+            if (burner == null || burner.foodImage == null) return;
+
+            DraggableDish drag = burner.foodImage.GetComponent<DraggableDish>();
+            if (drag == null)
+            {
+                drag = burner.foodImage.gameObject.AddComponent<DraggableDish>();
+            }
+
+            BurnerSlot slot = burner;
+            drag.CanDrag = false;
+            drag.OnDiscard = () => ResetBurner(slot);
+        }
+
+        private static void SetBurnerDraggable(BurnerSlot burner, bool canDrag)
+        {
+            if (burner == null || burner.foodImage == null) return;
+
+            DraggableDish drag = burner.foodImage.GetComponent<DraggableDish>();
+            if (drag != null)
+            {
+                drag.CanDrag = canDrag;
+            }
         }
 
         public bool HasCookedChicken()

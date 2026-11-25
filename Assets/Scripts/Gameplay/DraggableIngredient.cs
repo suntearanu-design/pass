@@ -8,11 +8,14 @@ namespace MasakMasak.Gameplay
     {
         [SerializeField] private RectTransform dropZone;
         [SerializeField] private CookingGameManager cookingManager;
+        [SerializeField] private JuiceStation juiceStation;
 
         private RectTransform rect;
         private CanvasGroup group;
         private Vector3 originalLocalPosition;
         private Transform originalParent;
+        private int originalSiblingIndex;
+        private bool originStored;
 
         private void Awake()
         {
@@ -28,6 +31,8 @@ namespace MasakMasak.Gameplay
         {
             originalLocalPosition = rect.localPosition;
             originalParent = rect.parent;
+            originalSiblingIndex = rect.GetSiblingIndex();
+            originStored = true;
             rect.SetAsLastSibling();
             group.blocksRaycasts = false;
         }
@@ -59,14 +64,40 @@ namespace MasakMasak.Gameplay
                     eventData.position,
                     eventData.pressEventCamera);
 
-            if (droppedOnZone && cookingManager != null)
+            if (droppedOnZone)
             {
-                cookingManager.OnGuavaDropped(this);
+                // Level lama (CookingGameManager) memakai jalur ini.
+                if (cookingManager != null)
+                {
+                    cookingManager.OnGuavaDropped(this);
+                    return;
+                }
+
+                // Scene restoran (level 1-5) memakai JuiceStation.
+                if (juiceStation != null && juiceStation.OnGuavaDropped(this))
+                {
+                    return;
+                }
+            }
+
+            ResetToOrigin();
+        }
+
+        /// <summary>Kembalikan bahan ke posisi & parent awal.</summary>
+        public void ResetToOrigin()
+        {
+            if (!originStored)
+            {
                 return;
             }
 
-            rect.SetParent(originalParent, false);
+            if (originalParent != null && rect.parent != originalParent)
+            {
+                rect.SetParent(originalParent, false);
+            }
+
             rect.localPosition = originalLocalPosition;
+            rect.SetSiblingIndex(originalSiblingIndex);
         }
     }
 }

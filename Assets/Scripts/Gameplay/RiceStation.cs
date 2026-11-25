@@ -33,6 +33,9 @@ namespace MasakMasak.Gameplay
                 riceBallButton.onClick.AddListener(OnRiceBallClicked);
             }
 
+            SetupDiscard(ricePlateButton, DiscardRicePlate);
+            SetupDiscard(riceBallButton, DiscardRiceBall);
+
             UpdateVisuals();
         }
 
@@ -83,6 +86,32 @@ namespace MasakMasak.Gameplay
         {
             if (ricePlateButton != null) ricePlateButton.gameObject.SetActive(hasRice);
             if (riceBallButton != null) riceBallButton.gameObject.SetActive(hasRiceBall);
+        }
+
+        /// <summary>Nasi / rice ball yang sudah jadi bisa diseret ke tempat sampah.</summary>
+        private void DiscardRicePlate()
+        {
+            hasRice = false;
+            UpdateVisuals();
+        }
+
+        private void DiscardRiceBall()
+        {
+            hasRiceBall = false;
+            UpdateVisuals();
+        }
+
+        private static void SetupDiscard(Button button, System.Action onDiscard)
+        {
+            if (button == null) return;
+
+            DraggableDish drag = button.GetComponent<DraggableDish>();
+            if (drag == null)
+            {
+                drag = button.gameObject.AddComponent<DraggableDish>();
+            }
+
+            drag.OnDiscard = onDiscard;
         }
     }
 }

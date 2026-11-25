@@ -106,14 +106,12 @@ namespace MasakMasak.EditorTools
             Image potVisual = CreateFullLayer("PotVisual", boardRt, potSprite);
             Button baskomBtn = CreateTransparentButton("Btn_BaskomNasi", boardRt, new Vector2(100f, 100f), new Vector2(-310f, -35f));
 
-            // Piring Saji Nasi & Rice Ball
-            Sprite nasiSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/nasi_99a2e14443348070f66192756b90a31c.jpg");
-            Button ricePlateBtn = CreateButton("RicePlateDish", boardRt, nasiSprite, new Vector2(55f, 45f), new Vector2(-310f, -90f));
+            // Piring Saji Nasi
+            Sprite nasiSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/nasi_piring.png");
+            Button ricePlateBtn = CreateButton("RicePlateDish", boardRt, nasiSprite, new Vector2(55f, 45f), new Vector2(-226f, -45f));
             ricePlateBtn.gameObject.SetActive(false);
 
-            Sprite riceBallSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/rice_ball_6bfd5e5bf72bd0356f0fc8fe8d4dde9b.jpg");
-            Button riceBallBtn = CreateButton("RiceBallDish", boardRt, riceBallSprite, new Vector2(55f, 45f), new Vector2(-310f, -135f));
-            riceBallBtn.gameObject.SetActive(false);
+            Sprite riceBallSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/rice ball.png");
 
             // 4. Kompor 2 Tungku
             Sprite komporSprite = LoadSprite(CropFolder + "/layer_kompor_png.png");
@@ -131,6 +129,9 @@ namespace MasakMasak.EditorTools
             // Bahan di Baki: Jambu, Ayam Mentah, Telur
             Sprite guavaSprite = LoadSprite(CropFolder + "/guava_crop.png");
             Button guavaBtn = CreateButton("Btn_Jambu", boardRt, guavaSprite, new Vector2(55f, 63f), new Vector2(-277f, -129f));
+
+            // Jambu bisa diseret ke blender (berlaku di level 1-5).
+            DraggableIngredient guavaDrag = guavaBtn.gameObject.AddComponent<DraggableIngredient>();
 
             Sprite rawChickenSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/ayam_mentah.png");
             Image rawChickenVisual = CreateFullLayer("AyamMentahVisual", boardRt, rawChickenSprite);
@@ -155,7 +156,7 @@ namespace MasakMasak.EditorTools
             Button saladDishBtn = CreateButton("SaladDish", boardRt, saladSprite, new Vector2(75f, 75f), new Vector2(65f, -62f));
             saladDishBtn.gameObject.SetActive(false);
 
-            Sprite sandwichSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/sandwich_144cfc9c45cf02cc8c66575c0a169dfb.jpg") ?? rotiSprite;
+            Sprite sandwichSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/sendwich.png") ?? rotiSprite;
             Button sandwichDishBtn = CreateButton("SandwichDish", boardRt, sandwichSprite, new Vector2(68f, 68f), new Vector2(65f, -62f));
             sandwichDishBtn.gameObject.SetActive(false);
 
@@ -186,12 +187,16 @@ namespace MasakMasak.EditorTools
             // Stroberi
             Sprite stroberiSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/dessert_yogurt_stroberry.png");
             Image stroberiVisual = CreateFullLayer("StroberiVisual", boardRt, stroberiSprite);
-            Button stroberiBtn = CreateTransparentButton("Btn_Stroberi", boardRt, new Vector2(45f, 45f), new Vector2(220f, -139f));
+            Button stroberiBtn = CreateTransparentButton("Btn_Stroberi", boardRt, new Vector2(45f, 45f), new Vector2(292f, -141f));
 
             // Blueberry
             Sprite blueberrySprite = LoadSprite(SpritesRoot + "/FoodAndDrink/dessert_yogurt_blueberry.png");
             Image blueberryVisual = CreateFullLayer("BlueberryVisual", boardRt, blueberrySprite);
-            Button blueberryBtn = CreateTransparentButton("Btn_Blueberry", boardRt, new Vector2(45f, 45f), new Vector2(258f, -139f));
+            Button blueberryBtn = CreateTransparentButton("Btn_Blueberry", boardRt, new Vector2(45f, 45f), new Vector2(332f, -142f));
+
+            // Rice Ball yang sudah jadi diletakkan di sebelah sandwich (ukuran sama dengan sandwich).
+            Button riceBallBtn = CreateButton("RiceBallDish", boardRt, riceBallSprite, new Vector2(68f, 68f), new Vector2(128f, -71f));
+            riceBallBtn.gameObject.SetActive(false);
 
             // 7. Right Station: Minuman, Yogurt & Blender
             // Gelas Jus Jambu (3 slot)
@@ -209,14 +214,15 @@ namespace MasakMasak.EditorTools
             Image yogurtCupVisual = CreateFullLayer("YogurtCupVisual", boardRt, yogurtSprite);
             Button yogurtBaseBtn = CreateTransparentButton("Btn_YogurtBase", boardRt, new Vector2(48f, 55f), new Vector2(252f, -45f));
 
-            Sprite yogurtDishSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/dessert_yogurt_stroberry.png");
+            Sprite yogurtDishSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/yogurt_stroberi.png");
+            Sprite yogurtBlueberryDishSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/yogurt_blueberi.png");
             Button yogurtDishBtn = CreateButton("YogurtDish", boardRt, yogurtDishSprite, new Vector2(48f, 52f), new Vector2(252f, -80f));
             yogurtDishBtn.gameObject.SetActive(false);
 
-            // Susu
+            // Susu (dipindah ke kiri gelas jus, jauh dari blender).
             Sprite milkSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/susu_gelas.png");
-            Button milkDispenserBtn = CreateButton("Btn_MilkDispenser", boardRt, milkSprite, new Vector2(32f, 45f), new Vector2(285f, -45f));
-            Button milkGlassBtn = CreateButton("MilkGlassReady", boardRt, milkSprite, new Vector2(32f, 45f), new Vector2(285f, -80f));
+            Button milkDispenserBtn = CreateButton("Btn_MilkDispenser", boardRt, milkSprite, new Vector2(32f, 45f), new Vector2(140f, -14f));
+            Button milkGlassBtn = CreateButton("MilkGlassReady", boardRt, milkSprite, new Vector2(32f, 45f), new Vector2(140f, -14f));
             milkGlassBtn.gameObject.SetActive(false);
 
             // Blender di paling kanan (X = 320)
@@ -225,17 +231,28 @@ namespace MasakMasak.EditorTools
             Sprite blenderR = LoadSprite(CropFolder + "/blender_right.png");
 
             Image blenderImg = CreateImage("Blender", boardRt, blenderIdle, new Vector2(95f, 142f), new Vector2(320f, -25f));
+            blenderImg.raycastTarget = false;
             BlenderAnimator blenderAnim = blenderImg.gameObject.AddComponent<BlenderAnimator>();
             SetField(blenderAnim, "blenderImage", blenderImg);
             SetField(blenderAnim, "idleSprite", blenderIdle);
             SetField(blenderAnim, "leftSprite", blenderL);
             SetField(blenderAnim, "rightSprite", blenderR);
 
+            // Tempat sampah di bawah roti: semua hidangan jadi bisa diseret ke sini (semua level).
+            // Dibuat paling akhir agar tampil di atas meja/rak dan mudah dijadikan target lemparan.
+            Sprite trashSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/tempat sampah.png");
+            Image trashBin = CreateImage("TrashBin", boardRt, trashSprite, new Vector2(52f, 64f), new Vector2(-45f, -136f));
+            trashBin.gameObject.AddComponent<TrashBin>();
+
             // Wiring Stations
             JuiceStation juiceStation = root.AddComponent<JuiceStation>();
             SetField(juiceStation, "guavaButton", guavaBtn);
             SetField(juiceStation, "blenderAnimator", blenderAnim);
             SetField(juiceStation, "juiceGlasses", juiceGlasses);
+
+            // Drag jambu -> blender.
+            SetField(guavaDrag, "dropZone", blenderImg.rectTransform);
+            SetField(guavaDrag, "juiceStation", juiceStation);
 
             AssemblyStation assemblyStation = root.AddComponent<AssemblyStation>();
             SetField(assemblyStation, "breadButton", rotiBtn);
@@ -250,8 +267,8 @@ namespace MasakMasak.EditorTools
             SetField(stoveStation, "rawChickenButton", rawChickenBtn);
             SetField(stoveStation, "rawSpinachButton", bayamBtn);
 
-            Sprite cookedChickenSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/ayam_ffd19657dd416da9f3b97675d86a55cd.jpg");
-            Sprite cookedVeggieSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/sayur_wmremove_transformed.jpeg");
+            Sprite cookedChickenSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/ayam_masak.png");
+            Sprite cookedVeggieSprite = LoadSprite(SpritesRoot + "/FoodAndDrink/sayur_masak.png");
 
             StoveStation.BurnerSlot bSlot1 = CreateBurnerSlotUI("Burner1_UI", burner1.transform, cookedChickenSprite, cookedVeggieSprite);
             bSlot1.burnerButton = burner1;
@@ -271,8 +288,8 @@ namespace MasakMasak.EditorTools
             SetField(dessertStation, "blueberryButton", blueberryBtn);
             SetField(dessertStation, "yogurtReadyButton", yogurtDishBtn);
             SetField(dessertStation, "yogurtReadyImage", yogurtDishBtn.GetComponent<Image>());
-            SetField(dessertStation, "strawberryYogurtSprite", stroberiSprite);
-            SetField(dessertStation, "blueberryYogurtSprite", blueberrySprite);
+            SetField(dessertStation, "strawberryYogurtSprite", yogurtDishSprite);
+            SetField(dessertStation, "blueberryYogurtSprite", yogurtBlueberryDishSprite);
             SetField(dessertStation, "milkDispenserButton", milkDispenserBtn);
             SetField(dessertStation, "milkGlassButton", milkGlassBtn);
 

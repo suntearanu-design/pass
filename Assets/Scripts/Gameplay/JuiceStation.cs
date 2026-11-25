@@ -19,6 +19,11 @@ namespace MasakMasak.Gameplay
         private int filledGlasses = 0;
         private bool isBlending = false;
 
+        private int MaxGlasses
+        {
+            get { return juiceGlasses != null ? juiceGlasses.Length : 3; }
+        }
+
         private void Start()
         {
             if (guavaButton != null)
@@ -32,23 +37,45 @@ namespace MasakMasak.Gameplay
                 {
                     int index = i;
                     juiceGlasses[i].onClick.AddListener(() => OnJuiceGlassClicked(index));
+                    SetupDiscard(juiceGlasses[i], DiscardJuice);
                 }
             }
 
             UpdateGlassesVisual();
         }
 
+        /// <summary>Tap jambu (jalur lama) tetap bisa dipakai sebagai cadangan.</summary>
         public void OnGuavaClicked()
         {
             if (isBlending) return;
-            if (filledGlasses >= (juiceGlasses != null ? juiceGlasses.Length : 3)) return;
+            if (filledGlasses >= MaxGlasses) return;
 
-            StartCoroutine(BlendRoutine());
+            StartCoroutine(BlendRoutine(null));
         }
 
-        private IEnumerator BlendRoutine()
+        /// <summary>
+        /// Dipanggil saat jambu diseret dan dilepas di atas blender.
+        /// Return true kalau jambu diterima (mulai diblender).
+        /// </summary>
+        public bool OnGuavaDropped(DraggableIngredient ingredient)
+        {
+            if (isBlending) return false;
+            if (filledGlasses >= MaxGlasses) return false;
+
+            StartCoroutine(BlendRoutine(ingredient));
+            return true;
+        }
+
+        private IEnumerator BlendRoutine(DraggableIngredient ingredient)
         {
             isBlending = true;
+
+            // Jambu yang diseret "masuk" ke blender.
+            if (ingredient != null)
+            {
+                ingredient.gameObject.SetActive(false);
+            }
+
             if (blenderAnimator != null)
             {
                 blenderAnimator.Play();
@@ -64,6 +91,13 @@ namespace MasakMasak.Gameplay
             isBlending = false;
             filledGlasses++;
             UpdateGlassesVisual();
+
+            // Jambu kembali ke rak supaya pemain bisa membuat jus berikutnya.
+            if (ingredient != null)
+            {
+                ingredient.ResetToOrigin();
+                ingredient.gameObject.SetActive(true);
+            }
         }
 
         public void OnJuiceGlassClicked(int index)
@@ -89,6 +123,26 @@ namespace MasakMasak.Gameplay
                     juiceGlasses[i].gameObject.SetActive(i < filledGlasses);
                 }
             }
+        }
+
+        /// <summary>Gelas jus yang sudah jadi bisa diseret ke tempat sampah.</summary>
+        private void DiscardJuice()
+        {
+            filledGlasses = Mathf.Max(0, filledGlasses - 1);
+            UpdateGlassesVisual();
+        }
+
+        private static void SetupDiscard(Button button, System.Action onDiscard)
+        {
+            if (button == null) return;
+
+            DraggableDish drag = button.GetComponent<DraggableDish>();
+            if (drag == null)
+            {
+                drag = button.gameObject.AddComponent<DraggableDish>();
+            }
+
+            drag.OnDiscard = onDiscard;
         }
     }
 }

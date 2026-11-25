@@ -2084,7 +2084,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 258, y: -139}
+  m_AnchoredPosition: {x: 332, y: -142}
   m_SizeDelta: {x: 45, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &301105518
@@ -2997,7 +2997,6 @@ RectTransform:
   - {fileID: 1596190998}
   - {fileID: 1969041958}
   - {fileID: 1485913649}
-  - {fileID: 1183523206}
   - {fileID: 1251744019}
   - {fileID: 504790770}
   - {fileID: 55243404}
@@ -3022,6 +3021,7 @@ RectTransform:
   - {fileID: 1663543774}
   - {fileID: 1209680088}
   - {fileID: 301105517}
+  - {fileID: 1183523206}
   - {fileID: 1368319548}
   - {fileID: 56958576}
   - {fileID: 1801870056}
@@ -3031,6 +3031,7 @@ RectTransform:
   - {fileID: 2109715860}
   - {fileID: 1788372695}
   - {fileID: 1031500483}
+  - {fileID: 880110002}
   - {fileID: 1365319638}
   - {fileID: 1613754219}
   - {fileID: 1874045442}
@@ -3236,7 +3237,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ec2c3579250c96d43b031a24e436d072, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4b754aca232e445592bea4cbf8b40cf5, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -3952,7 +3953,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -4726,8 +4727,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -310, y: -135}
-  m_SizeDelta: {x: 55, y: 45}
+  m_AnchoredPosition: {x: 128, y: -71}
+  m_SizeDelta: {x: 68, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1183523207
 MonoBehaviour:
@@ -4793,7 +4794,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d50ebb42c8288b84c9f179854a54797a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1d416d3313c23fd4881e6fcfa13f94f0, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -5892,7 +5893,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 37d3d24cef3403946a16d69cc2969d8d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 6b4c80415a0ac984eb986d342a366c99, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -5946,7 +5947,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -310, y: -90}
+  m_AnchoredPosition: {x: -226, y: -45}
   m_SizeDelta: {x: 55, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1485913650
@@ -6013,7 +6014,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: dc8074131860232419fc5228e96e9234, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 25bd02ab70a5440d984e332d37a3fa78, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -6393,13 +6394,13 @@ MonoBehaviour:
   menuSprites:
   - {fileID: 21300000, guid: 2f77cd7c0a0a2ab4c93b70f796ca0e8a, type: 3}
   - {fileID: 21300000, guid: 028d24e47ef75c94fa9b13888207e4ec, type: 3}
-  - {fileID: 21300000, guid: 37d3d24cef3403946a16d69cc2969d8d, type: 3}
+  - {fileID: 21300000, guid: 6b4c80415a0ac984eb986d342a366c99, type: 3}
   - {fileID: 21300000, guid: 9b1117d3910f7264aa3cc36377c1c922, type: 3}
-  - {fileID: 21300000, guid: dc8074131860232419fc5228e96e9234, type: 3}
-  - {fileID: 21300000, guid: d7d3e746e5901b84eae83d6ea5d536eb, type: 3}
-  - {fileID: 21300000, guid: 8f4282d67003c7b458c4827e836bff89, type: 3}
-  - {fileID: 21300000, guid: ec2c3579250c96d43b031a24e436d072, type: 3}
-  - {fileID: 21300000, guid: d50ebb42c8288b84c9f179854a54797a, type: 3}
+  - {fileID: 21300000, guid: 25bd02ab70a5440d984e332d37a3fa78, type: 3}
+  - {fileID: 21300000, guid: 48fb551fe8f347faa0c76ee1a1fdda05, type: 3}
+  - {fileID: 21300000, guid: 15418b301c92430c8037776424457fc8, type: 3}
+  - {fileID: 21300000, guid: 4b754aca232e445592bea4cbf8b40cf5, type: 3}
+  - {fileID: 21300000, guid: 1d416d3313c23fd4881e6fcfa13f94f0, type: 3}
   customerSprite: {fileID: 21300000, guid: a24a174f897ba4a489a4e4cc4d965a46, type: 3}
   customerSpawnIntervalMin: 2.5
   customerSpawnIntervalMax: 5
@@ -7158,7 +7159,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: -139}
+  m_AnchoredPosition: {x: 292, y: -141}
   m_SizeDelta: {x: 45, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1663543775
@@ -7651,8 +7652,8 @@ MonoBehaviour:
   blueberryButton: {fileID: 301105518}
   yogurtReadyButton: {fileID: 611947080}
   yogurtReadyImage: {fileID: 611947081}
-  strawberryYogurtSprite: {fileID: 21300000, guid: ec2c3579250c96d43b031a24e436d072, type: 3}
-  blueberryYogurtSprite: {fileID: 21300000, guid: 6bd30a3f2ba5fc0449553537eda6e002, type: 3}
+  strawberryYogurtSprite: {fileID: 21300000, guid: 4b754aca232e445592bea4cbf8b40cf5, type: 3}
+  blueberryYogurtSprite: {fileID: 21300000, guid: 5fe4ccaa11b142448c967cd49408f99b, type: 3}
   milkDispenserButton: {fileID: 2109715861}
   milkGlassButton: {fileID: 1788372696}
 --- !u!114 &1718558762
@@ -7689,16 +7690,16 @@ MonoBehaviour:
   - burnerButton: {fileID: 504790771}
     cookingProgressFill: {fileID: 1783417600}
     foodImage: {fileID: 1742682985}
-    cookedChickenSprite: {fileID: 21300000, guid: d7d3e746e5901b84eae83d6ea5d536eb, type: 3}
-    cookedVeggieSprite: {fileID: 21300000, guid: 8f4282d67003c7b458c4827e836bff89, type: 3}
+    cookedChickenSprite: {fileID: 21300000, guid: 48fb551fe8f347faa0c76ee1a1fdda05, type: 3}
+    cookedVeggieSprite: {fileID: 21300000, guid: 15418b301c92430c8037776424457fc8, type: 3}
     isCooking: 0
     isCooked: 0
     cookedDish: 5
   - burnerButton: {fileID: 55243405}
     cookingProgressFill: {fileID: 1989112372}
     foodImage: {fileID: 536660358}
-    cookedChickenSprite: {fileID: 21300000, guid: d7d3e746e5901b84eae83d6ea5d536eb, type: 3}
-    cookedVeggieSprite: {fileID: 21300000, guid: 8f4282d67003c7b458c4827e836bff89, type: 3}
+    cookedChickenSprite: {fileID: 21300000, guid: 48fb551fe8f347faa0c76ee1a1fdda05, type: 3}
+    cookedVeggieSprite: {fileID: 21300000, guid: 15418b301c92430c8037776424457fc8, type: 3}
     isCooking: 0
     isCooked: 0
     cookedDish: 5
@@ -7942,7 +7943,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 285, y: -80}
+  m_AnchoredPosition: {x: 140, y: -14}
   m_SizeDelta: {x: 32, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1788372696
@@ -8634,6 +8635,7 @@ GameObject:
   - component: {fileID: 1891472118}
   - component: {fileID: 1891472117}
   - component: {fileID: 1891472116}
+  - component: {fileID: 1891472119}
   m_Layer: 0
   m_Name: Btn_Jambu
   m_TagString: Untagged
@@ -9857,7 +9859,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 285, y: -45}
+  m_AnchoredPosition: {x: 140, y: -14}
   m_SizeDelta: {x: 32, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2109715861
@@ -9942,3 +9944,108 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2109715859}
   m_CullTransparentMesh: 1
+--- !u!114 &1891472119
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1891472114}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2f9be37715967c4a83dec90f55fd285, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dropZone: {fileID: 1031500483}
+  cookingManager: {fileID: 0}
+  juiceStation: {fileID: 1718558765}
+--- !u!1 &880110001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 880110002}
+  - component: {fileID: 880110003}
+  - component: {fileID: 880110004}
+  - component: {fileID: 880110005}
+  m_Layer: 0
+  m_Name: TrashBin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &880110002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880110001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 554203715}
+  m_RootOrder: -1
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -45, y: -136}
+  m_SizeDelta: {x: 52, y: 64}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &880110003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880110001}
+  m_CullTransparentMesh: 1
+--- !u!114 &880110004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880110001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: a37b79b238785054f81220731590fe68, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!114 &880110005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880110001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c1e9b2a4d6f4e8a9b3c5d7e1f2a4b6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  highlightColor: {r: 1, g: 0.92, b: 0.55, a: 1}

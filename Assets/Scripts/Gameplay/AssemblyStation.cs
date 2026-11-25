@@ -38,61 +38,54 @@ namespace MasakMasak.Gameplay
             if (saladDisplayButton != null) saladDisplayButton.onClick.AddListener(OnSaladDishClicked);
             if (sandwichDisplayButton != null) sandwichDisplayButton.onClick.AddListener(OnSandwichDishClicked);
 
+            SetupDiscard(saladDisplayButton, ClearBoard);
+            SetupDiscard(sandwichDisplayButton, ClearBoard);
+
             ClearBoard();
         }
 
         public void OnBreadClicked()
         {
-            if (saladReady || sandwichReady) return;
             hasBread = true;
             CheckCompletion();
         }
 
         public void OnLettuceClicked()
         {
-            if (saladReady || sandwichReady) return;
             hasLettuce = true;
             CheckCompletion();
         }
 
         public void OnTomatoClicked()
         {
-            if (saladReady || sandwichReady) return;
             hasTomato = true;
             CheckCompletion();
         }
 
         public void OnCucumberClicked()
         {
-            if (saladReady || sandwichReady) return;
             hasCucumber = true;
             CheckCompletion();
         }
 
         public void OnEggClicked()
         {
-            if (saladReady || sandwichReady) return;
             hasEgg = true;
             CheckCompletion();
         }
 
         private void CheckCompletion()
         {
-            // Sandwich: Bread + Egg (or Bread + Veggies)
-            if (hasBread && (hasEgg || (hasLettuce && hasTomato) || hasCucumber))
-            {
-                sandwichReady = true;
-                if (sandwichDisplayButton != null) sandwichDisplayButton.gameObject.SetActive(true);
-                return;
-            }
+            // Sandwich: Roti + Telur + Tomat + Sayur (selada).
+            // Timun tetap bisa dipakai sebagai pengganti sayur.
+            bool hasVeggie = hasLettuce || hasCucumber;
+            sandwichReady = hasBread && hasEgg && hasTomato && hasVeggie;
 
-            // Salad: Lettuce + Tomato (tanpa roti)
-            if (!hasBread && hasLettuce && hasTomato)
-            {
-                saladReady = true;
-                if (saladDisplayButton != null) saladDisplayButton.gameObject.SetActive(true);
-                return;
-            }
+            // Salad: Sayur + Tomat (tanpa roti/telur).
+            saladReady = !hasBread && !hasEgg && hasLettuce && hasTomato;
+
+            if (sandwichDisplayButton != null) sandwichDisplayButton.gameObject.SetActive(sandwichReady);
+            if (saladDisplayButton != null) saladDisplayButton.gameObject.SetActive(saladReady);
         }
 
         public void OnSaladDishClicked()
@@ -130,6 +123,19 @@ namespace MasakMasak.Gameplay
             if (saladDisplayButton != null) saladDisplayButton.gameObject.SetActive(false);
             if (sandwichDisplayButton != null) sandwichDisplayButton.gameObject.SetActive(false);
             if (workInProgressImage != null) workInProgressImage.gameObject.SetActive(false);
+        }
+
+        private static void SetupDiscard(Button button, System.Action onDiscard)
+        {
+            if (button == null) return;
+
+            DraggableDish drag = button.GetComponent<DraggableDish>();
+            if (drag == null)
+            {
+                drag = button.gameObject.AddComponent<DraggableDish>();
+            }
+
+            drag.OnDiscard = onDiscard;
         }
     }
 }

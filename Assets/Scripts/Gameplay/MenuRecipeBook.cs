@@ -41,7 +41,8 @@ namespace MasakMasak.Gameplay
                 MenuId.Sandwich,
                 new RecipeStep("sandwich_roti", "Roti Tawar", RecipeAction.ClickIngredient, StationId.CuttingBoard),
                 new RecipeStep("sandwich_telur", "Telur", RecipeAction.ClickIngredient, StationId.CuttingBoard),
-                new RecipeStep("sandwich_sayur", "Selada & Tomat", RecipeAction.ClickIngredient, StationId.CuttingBoard));
+                new RecipeStep("sandwich_tomat", "Tomat", RecipeAction.ClickIngredient, StationId.CuttingBoard),
+                new RecipeStep("sandwich_sayur", "Sayur", RecipeAction.ClickIngredient, StationId.CuttingBoard));
 
             recipes[MenuId.Susu] = new MenuRecipe(
                 MenuId.Susu,

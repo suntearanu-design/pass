@@ -19,6 +19,8 @@ namespace MasakMasak.Gameplay
         [SerializeField] private Button milkGlassButton;
 
         private bool hasYogurtBase = false;
+        private bool hasStrawberry = false;
+        private bool hasBlueberry = false;
         private bool yogurtReady = false;
         private bool milkReady = false;
 
@@ -32,12 +34,22 @@ namespace MasakMasak.Gameplay
             if (milkDispenserButton != null) milkDispenserButton.onClick.AddListener(OnMilkDispenserClicked);
             if (milkGlassButton != null) milkGlassButton.onClick.AddListener(OnMilkGlassClicked);
 
+            SetupDiscard(yogurtReadyButton, DiscardYogurt);
+            SetupDiscard(milkGlassButton, DiscardMilk);
+
             UpdateVisuals();
         }
 
         public void OnYogurtBaseClicked()
         {
             if (yogurtReady) return;
+
+            if (!hasYogurtBase)
+            {
+                hasStrawberry = false;
+                hasBlueberry = false;
+            }
+
             hasYogurtBase = true;
         }
 
@@ -45,22 +57,28 @@ namespace MasakMasak.Gameplay
         {
             if (!hasYogurtBase || yogurtReady) return;
 
-            yogurtReady = true;
-            if (yogurtReadyImage != null && strawberryYogurtSprite != null)
-            {
-                yogurtReadyImage.sprite = strawberryYogurtSprite;
-            }
-            UpdateVisuals();
+            hasStrawberry = true;
+            TryFinishYogurt();
         }
 
         public void OnBlueberryClicked()
         {
             if (!hasYogurtBase || yogurtReady) return;
 
+            hasBlueberry = true;
+            TryFinishYogurt();
+        }
+
+        private void TryFinishYogurt()
+        {
+            // Dessert Yogurt memakai yogurt + stroberi + blueberry.
+            if (!hasStrawberry || !hasBlueberry) return;
+
             yogurtReady = true;
-            if (yogurtReadyImage != null && blueberryYogurtSprite != null)
+            Sprite readySprite = strawberryYogurtSprite != null ? strawberryYogurtSprite : blueberryYogurtSprite;
+            if (yogurtReadyImage != null && readySprite != null)
             {
-                yogurtReadyImage.sprite = blueberryYogurtSprite;
+                yogurtReadyImage.sprite = readySprite;
             }
             UpdateVisuals();
         }
@@ -73,6 +91,8 @@ namespace MasakMasak.Gameplay
             if (served)
             {
                 hasYogurtBase = false;
+                hasStrawberry = false;
+                hasBlueberry = false;
                 yogurtReady = false;
                 UpdateVisuals();
             }
@@ -101,6 +121,34 @@ namespace MasakMasak.Gameplay
         {
             if (yogurtReadyButton != null) yogurtReadyButton.gameObject.SetActive(yogurtReady);
             if (milkGlassButton != null) milkGlassButton.gameObject.SetActive(milkReady);
+        }
+
+        private void DiscardYogurt()
+        {
+            hasYogurtBase = false;
+            hasStrawberry = false;
+            hasBlueberry = false;
+            yogurtReady = false;
+            UpdateVisuals();
+        }
+
+        private void DiscardMilk()
+        {
+            milkReady = false;
+            UpdateVisuals();
+        }
+
+        private static void SetupDiscard(Button button, System.Action onDiscard)
+        {
+            if (button == null) return;
+
+            DraggableDish drag = button.GetComponent<DraggableDish>();
+            if (drag == null)
+            {
+                drag = button.gameObject.AddComponent<DraggableDish>();
+            }
+
+            drag.OnDiscard = onDiscard;
         }
     }
 }
