@@ -38,7 +38,43 @@ namespace MasakMasak.Gameplay
             SetupDiscard(yogurtReadyButton, DiscardYogurt);
             SetupDiscard(milkGlassButton, DiscardMilk);
 
+            ConfigureDrinkButtons();
+
             UpdateVisuals();
+        }
+
+        private void ConfigureDrinkButtons()
+        {
+            if (yogurtReadyButton != null)
+            {
+                var drag = yogurtReadyButton.GetComponent<DraggableDish>();
+                if (drag != null)
+                {
+                    drag.Configure(MenuId.DessertYogurt,
+                        onDeliver: dishId =>
+                        {
+                            hasYogurtBase = false;
+                            hasStrawberry = false;
+                            hasBlueberry = false;
+                            yogurtReady = false;
+                            UpdateVisuals();
+                        });
+                }
+            }
+
+            if (milkGlassButton != null)
+            {
+                var drag = milkGlassButton.GetComponent<DraggableDish>();
+                if (drag != null)
+                {
+                    drag.Configure(MenuId.Susu,
+                        onDeliver: dishId =>
+                        {
+                            milkReady = false;
+                            UpdateVisuals();
+                        });
+                }
+            }
         }
 
         public void OnYogurtBaseClicked()

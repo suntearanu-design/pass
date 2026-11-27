@@ -36,7 +36,32 @@ namespace MasakMasak.Gameplay
             SetupDiscard(ricePlateButton, DiscardRicePlate);
             SetupDiscard(riceBallButton, DiscardRiceBall);
 
+            ConfigureRiceButtons();
+
             UpdateVisuals();
+        }
+
+        private void ConfigureRiceButtons()
+        {
+            if (ricePlateButton != null)
+            {
+                var drag = ricePlateButton.GetComponent<DraggableDish>();
+                if (drag != null)
+                {
+                    drag.Configure(MenuId.Nasi,
+                        onDeliver: dishId => { hasRice = false; UpdateVisuals(); });
+                }
+            }
+
+            if (riceBallButton != null)
+            {
+                var drag = riceBallButton.GetComponent<DraggableDish>();
+                if (drag != null)
+                {
+                    drag.Configure(MenuId.RiceBallAyamTeriyaki,
+                        onDeliver: dishId => { hasRiceBall = false; UpdateVisuals(); });
+                }
+            }
         }
 
         public void OnRiceBowlClicked()

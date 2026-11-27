@@ -41,7 +41,30 @@ namespace MasakMasak.Gameplay
             SetupDiscard(saladDisplayButton, ClearBoard);
             SetupDiscard(sandwichDisplayButton, ClearBoard);
 
+            ConfigureDishButtons();
+
             ClearBoard();
+        }
+
+        private void ConfigureDishButtons()
+        {
+            if (saladDisplayButton != null)
+            {
+                var drag = saladDisplayButton.GetComponent<DraggableDish>();
+                if (drag != null)
+                {
+                    drag.Configure(MenuId.Salad, onDeliver: dishId => ClearBoard());
+                }
+            }
+
+            if (sandwichDisplayButton != null)
+            {
+                var drag = sandwichDisplayButton.GetComponent<DraggableDish>();
+                if (drag != null)
+                {
+                    drag.Configure(MenuId.Sandwich, onDeliver: dishId => ClearBoard());
+                }
+            }
         }
 
         public void OnBreadClicked()

@@ -39,6 +39,7 @@ namespace MasakMasak.Gameplay
                     int index = i;
                     juiceGlasses[i].onClick.AddListener(() => OnJuiceGlassClicked(index));
                     SetupDiscard(juiceGlasses[i], DiscardJuice);
+                    ConfigureJuiceGlass(juiceGlasses[i]);
                 }
             }
 
@@ -127,6 +128,22 @@ namespace MasakMasak.Gameplay
                 {
                     juiceGlasses[i].gameObject.SetActive(i < filledGlasses);
                 }
+            }
+        }
+
+        private void ConfigureJuiceGlass(Button glass)
+        {
+            if (glass == null) return;
+
+            var drag = glass.GetComponent<DraggableDish>();
+            if (drag != null)
+            {
+                drag.Configure(MenuId.JusJambu,
+                    onDeliver: dishId =>
+                    {
+                        filledGlasses = Mathf.Max(0, filledGlasses - 1);
+                        UpdateGlassesVisual();
+                    });
             }
         }
 

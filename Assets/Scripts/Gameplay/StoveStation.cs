@@ -209,6 +209,13 @@ namespace MasakMasak.Gameplay
             if (drag != null)
             {
                 drag.CanDrag = canDrag;
+
+                if (canDrag)
+                {
+                    drag.Configure(burner.cookedDish,
+                        onDiscard: () => ResetBurner(burner),
+                        onDeliver: dishId => ResetBurner(burner));
+                }
             }
         }
 
