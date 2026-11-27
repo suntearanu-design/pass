@@ -20,6 +20,24 @@ namespace MasakMasak.Gameplay
         private int filledGlasses = 0;
         private bool isBlending = false;
 
+        public Sprite GuavaSprite => GetSprite(guavaButton);
+        public Sprite BlenderSprite => blenderAnimator != null ? GetSprite(blenderAnimator) : null;
+        public Sprite JuiceSprite => (juiceGlasses != null && juiceGlasses.Length > 0) ? GetSprite(juiceGlasses[0]) : null;
+
+        private static Sprite GetSprite(Component c)
+        {
+            if (c == null) return null;
+            Image[] images = c.GetComponentsInChildren<Image>(true);
+            for (int i = 0; i < images.Length; i++)
+            {
+                if (images[i] != null && images[i].sprite != null)
+                {
+                    return images[i].sprite;
+                }
+            }
+            return null;
+        }
+
         private int MaxGlasses
         {
             get { return juiceGlasses != null ? juiceGlasses.Length : 3; }
@@ -52,7 +70,18 @@ namespace MasakMasak.Gameplay
             if (isBlending) return;
             if (filledGlasses >= MaxGlasses) return;
 
-            StartCoroutine(BlendRoutine(null));
+            if (guavaButton != null && blenderAnimator != null)
+            {
+                isBlending = true;
+                FoodFlyAnimator.Fly(
+                    guavaButton,
+                    blenderAnimator.transform,
+                    onArrived: () => StartCoroutine(BlendRoutine(null)));
+            }
+            else
+            {
+                StartCoroutine(BlendRoutine(null));
+            }
         }
 
         /// <summary>
@@ -110,7 +139,11 @@ namespace MasakMasak.Gameplay
         {
             if (filledGlasses <= 0) return;
 
-            bool served = RestaurantGameManager.Instance.TryServeDish(MenuId.JusJambu);
+            Button sourceButton = (juiceGlasses != null && index >= 0 && index < juiceGlasses.Length)
+                ? juiceGlasses[index]
+                : null;
+
+            bool served = RestaurantGameManager.Instance.TryServeDish(MenuId.JusJambu, sourceButton);
             if (served)
             {
                 filledGlasses--;

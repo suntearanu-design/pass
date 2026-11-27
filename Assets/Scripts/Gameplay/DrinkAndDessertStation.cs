@@ -19,11 +19,35 @@ namespace MasakMasak.Gameplay
         [SerializeField] private Button milkDispenserButton;
         [SerializeField] private Button milkGlassButton;
 
+        public Sprite YogurtBaseSprite => GetSprite(yogurtBaseButton);
+        public Sprite StrawberrySprite => GetSprite(strawberryButton);
+        public Sprite BlueberrySprite => GetSprite(blueberryButton);
+        public Sprite YogurtReadySprite => yogurtReadyImage != null && yogurtReadyImage.sprite != null
+            ? yogurtReadyImage.sprite
+            : (strawberryYogurtSprite != null ? strawberryYogurtSprite : GetSprite(yogurtReadyButton));
+        public Sprite MilkDispenserSprite => GetSprite(milkDispenserButton);
+        public Sprite MilkGlassSprite => GetSprite(milkGlassButton);
+
+        private static Sprite GetSprite(Component c)
+        {
+            if (c == null) return null;
+            Image[] images = c.GetComponentsInChildren<Image>(true);
+            for (int i = 0; i < images.Length; i++)
+            {
+                if (images[i] != null && images[i].sprite != null)
+                {
+                    return images[i].sprite;
+                }
+            }
+            return null;
+        }
+
         private bool hasYogurtBase = false;
         private bool hasStrawberry = false;
         private bool hasBlueberry = false;
         private bool yogurtReady = false;
         private bool milkReady = false;
+        private bool isPouringMilk = false;
 
         private void Start()
         {
@@ -88,6 +112,7 @@ namespace MasakMasak.Gameplay
             }
 
             hasYogurtBase = true;
+            FlyToYogurtTarget(yogurtBaseButton, "Assets/Sprites/FoodAndDrink/dessert_yogurt.png");
         }
 
         public void OnStrawberryClicked()
@@ -95,7 +120,7 @@ namespace MasakMasak.Gameplay
             if (!hasYogurtBase || yogurtReady) return;
 
             hasStrawberry = true;
-            TryFinishYogurt();
+            FlyToYogurtTarget(strawberryButton, "Assets/Sprites/FoodAndDrink/dessert_yogurt_stroberry.png", TryFinishYogurt);
         }
 
         public void OnBlueberryClicked()
@@ -103,13 +128,33 @@ namespace MasakMasak.Gameplay
             if (!hasYogurtBase || yogurtReady) return;
 
             hasBlueberry = true;
-            TryFinishYogurt();
+            FlyToYogurtTarget(blueberryButton, "Assets/Sprites/FoodAndDrink/dessert_yogurt_blueberry.png", TryFinishYogurt);
+        }
+
+        private void FlyToYogurtTarget(Button sourceButton, string fallbackSpritePath, System.Action onArrived = null)
+        {
+            Transform target = yogurtReadyButton != null ? yogurtReadyButton.transform : transform;
+            if (sourceButton != null && target != null)
+            {
+                Sprite sprite = GetSprite(sourceButton);
+#if UNITY_EDITOR
+                if (sprite == null && !string.IsNullOrEmpty(fallbackSpritePath))
+                {
+                    sprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(fallbackSpritePath);
+                }
+#endif
+                FoodFlyAnimator.Fly(sourceButton, target, sprite, onArrived: onArrived);
+            }
+            else
+            {
+                onArrived?.Invoke();
+            }
         }
 
         private void TryFinishYogurt()
         {
             // Dessert Yogurt memakai yogurt + stroberi + blueberry.
-            if (!hasStrawberry || !hasBlueberry) return;
+            if (yogurtReady || !hasStrawberry || !hasBlueberry) return;
 
             yogurtReady = true;
             Sprite readySprite = strawberryYogurtSprite != null ? strawberryYogurtSprite : blueberryYogurtSprite;
@@ -124,7 +169,7 @@ namespace MasakMasak.Gameplay
         {
             if (!yogurtReady) return;
 
-            bool served = RestaurantGameManager.Instance.TryServeDish(MenuId.DessertYogurt);
+            bool served = RestaurantGameManager.Instance.TryServeDish(MenuId.DessertYogurt, yogurtReadyButton);
             if (served)
             {
                 hasYogurtBase = false;
@@ -137,16 +182,36 @@ namespace MasakMasak.Gameplay
 
         public void OnMilkDispenserClicked()
         {
-            if (milkReady) return;
-            milkReady = true;
-            UpdateVisuals();
+            if (milkReady || isPouringMilk) return;
+
+            if (milkDispenserButton != null && milkGlassButton != null)
+            {
+                isPouringMilk = true;
+                Image milkGlassImg = milkGlassButton.GetComponent<Image>();
+                Sprite milkSprite = milkGlassImg != null ? milkGlassImg.sprite : null;
+                FoodFlyAnimator.Fly(
+                    milkDispenserButton,
+                    milkGlassButton.transform,
+                    milkSprite,
+                    onArrived: () =>
+                    {
+                        isPouringMilk = false;
+                        milkReady = true;
+                        UpdateVisuals();
+                    });
+            }
+            else
+            {
+                milkReady = true;
+                UpdateVisuals();
+            }
         }
 
         public void OnMilkGlassClicked()
         {
             if (!milkReady) return;
 
-            bool served = RestaurantGameManager.Instance.TryServeDish(MenuId.Susu);
+            bool served = RestaurantGameManager.Instance.TryServeDish(MenuId.Susu, milkGlassButton);
             if (served)
             {
                 milkReady = false;

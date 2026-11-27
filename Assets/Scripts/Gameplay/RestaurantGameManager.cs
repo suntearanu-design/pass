@@ -53,16 +53,33 @@ namespace MasakMasak.Gameplay
         private int targetCustomers = 4;
         private float roundTimer = 90f;
         private bool isGameActive = false;
+        private bool isPaused = false;
         private bool timerWarningStarted = false;
         private Coroutine spawnCoroutine;
 
         public int CurrentLevel => currentLevel;
         public bool IsGameActive => isGameActive;
+        public bool IsPaused => isPaused;
+
+        public void SetPaused(bool paused)
+        {
+            isPaused = paused;
+        }
 
         private void Awake()
         {
             Instance = this;
             EnsureMenuSprites();
+
+            if (GameScenes.SelectedLevel >= 2)
+            {
+                if (dialogueManager != null)
+                {
+                    dialogueManager.StopAllCoroutines();
+                    dialogueManager.enabled = false;
+                }
+                SetGroup(dialogueGroup, 0f, false);
+            }
         }
 
         private void EnsureMenuSprites()
@@ -94,6 +111,7 @@ namespace MasakMasak.Gameplay
         private void Start()
         {
             currentLevel = GameScenes.SelectedLevel > 0 ? GameScenes.SelectedLevel : 1;
+            StyleTopHudLikeMainMenu();
             SetupLevelTargets();
             UpdateStationVisibility();
 
@@ -106,12 +124,17 @@ namespace MasakMasak.Gameplay
             if (levelSelectButtonWin != null) levelSelectButtonWin.onClick.AddListener(OnLevelSelectClicked);
             if (levelSelectButtonLose != null) levelSelectButtonLose.onClick.AddListener(OnLevelSelectClicked);
 
-            if (dialogueManager != null)
+            if (currentLevel == 1 && dialogueManager != null)
             {
                 dialogueManager.DialogueCompleted += StartGame;
             }
             else
             {
+                if (dialogueManager != null)
+                {
+                    dialogueManager.StopAllCoroutines();
+                    dialogueManager.enabled = false;
+                }
                 StartGame();
             }
 
@@ -188,8 +211,18 @@ namespace MasakMasak.Gameplay
             if (isGameActive) return;
 
             isGameActive = true;
+            if (dialogueManager != null)
+            {
+                dialogueManager.StopAllCoroutines();
+                dialogueManager.enabled = false;
+            }
             SetGroup(dialogueGroup, 0f, false);
             SetGroup(gameplayGroup, 1f, true);
+            RecipeBookUI recipeBook = RecipeBookUI.EnsureOnGameplay(gameplayGroup);
+            if (recipeBook != null)
+            {
+                recipeBook.Show(null);
+            }
 
             UpdateHud();
             spawnCoroutine = StartCoroutine(SpawnCustomerRoutine());
@@ -197,7 +230,7 @@ namespace MasakMasak.Gameplay
 
         private void Update()
         {
-            if (!isGameActive) return;
+            if (!isGameActive || isPaused) return;
 
             roundTimer -= Time.deltaTime;
             if (roundTimer <= 15f && roundTimer > 0f && !timerWarningStarted)
@@ -232,9 +265,23 @@ namespace MasakMasak.Gameplay
 
             while (isGameActive)
             {
+                if (isPaused)
+                {
+                    yield return null;
+                    continue;
+                }
+
                 TrySpawnCustomer();
                 float delay = Random.Range(customerSpawnIntervalMin, customerSpawnIntervalMax);
-                yield return new WaitForSeconds(delay);
+                float elapsed = 0f;
+                while (elapsed < delay && isGameActive)
+                {
+                    if (!isPaused)
+                    {
+                        elapsed += Time.deltaTime;
+                    }
+                    yield return null;
+                }
             }
         }
 
@@ -288,7 +335,7 @@ namespace MasakMasak.Gameplay
             emptySlot.SpawnCustomer(randomMenu, customerPatienceDuration, orderSprite, customerSprite);
         }
 
-        public bool TryServeDish(MenuId dish)
+        public bool TryServeDish(MenuId dish, Component source = null, Sprite overrideSprite = null)
         {
             if (!isGameActive || customerSlots == null) return false;
 
@@ -302,13 +349,29 @@ namespace MasakMasak.Gameplay
                 }
             }
 
-            if (targetSlot != null)
+            if (targetSlot == null) return false;
+
+            if (source != null)
+            {
+                targetSlot.ReserveForServe();
+                FoodFlyAnimator.Fly(
+                    source,
+                    targetSlot.ServeTargetTransform,
+                    overrideSprite,
+                    onArrived: () =>
+                    {
+                        if (targetSlot != null)
+                        {
+                            targetSlot.ServeOrder();
+                        }
+                    });
+            }
+            else
             {
                 targetSlot.ServeOrder();
-                return true;
             }
 
-            return false;
+            return true;
         }
 
         private void HandleCustomerLeft(CustomerSlot slot, bool wasSatisfied)
@@ -371,6 +434,100 @@ namespace MasakMasak.Gameplay
             {
                 customerCountText.text = $"PESANAN: {customersServed}/{targetCustomers}";
             }
+        }
+
+        private void StyleTopHudLikeMainMenu()
+        {
+            Transform topHud = levelTitleText != null ? levelTitleText.transform.parent : null;
+            if (topHud == null) return;
+
+            Image topHudBg = topHud.GetComponent<Image>();
+            if (topHudBg != null)
+            {
+                topHudBg.color = new Color(0.20f, 0.10f, 0.04f, 0.72f);
+            }
+
+            HorizontalLayoutGroup hlg = topHud.GetComponent<HorizontalLayoutGroup>();
+            if (hlg == null)
+            {
+                hlg = topHud.gameObject.AddComponent<HorizontalLayoutGroup>();
+            }
+            hlg.padding = new RectOffset(24, 24, 10, 10);
+            hlg.spacing = 16f;
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+
+            Sprite badgeSprite = null;
+            TMP_FontAsset mainMenuFont = null;
+#if UNITY_EDITOR
+            badgeSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/btn_normal.png")
+                ?? UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/panel_cream.png");
+            mainMenuFont = UnityEditor.AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+                "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset");
+#endif
+
+            Color textBrown = new Color(0.30f, 0.14f, 0.03f, 1f);
+            WrapHudLabelInBadge(topHud, levelTitleText, "LevelBadge", badgeSprite, mainMenuFont, textBrown, 1f);
+            WrapHudLabelInBadge(topHud, timerText, "TimerBadge", badgeSprite, mainMenuFont, textBrown, 1f);
+            WrapHudLabelInBadge(topHud, scoreText, "ScoreBadge", badgeSprite, mainMenuFont, textBrown, 1f);
+            WrapHudLabelInBadge(topHud, customerCountText, "OrderBadge", badgeSprite, mainMenuFont, textBrown, 1.25f);
+        }
+
+        private static void WrapHudLabelInBadge(
+            Transform topHud,
+            TextMeshProUGUI label,
+            string badgeName,
+            Sprite badgeSprite,
+            TMP_FontAsset font,
+            Color textColor,
+            float flexWeight)
+        {
+            if (label == null) return;
+
+            GameObject badge = new GameObject(badgeName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            badge.transform.SetParent(topHud, false);
+
+            Image bg = badge.GetComponent<Image>();
+            if (badgeSprite != null)
+            {
+                bg.sprite = badgeSprite;
+                bg.type = Image.Type.Sliced;
+                bg.color = Color.white;
+            }
+            else
+            {
+                bg.color = new Color(1f, 0.96f, 0.86f, 1f);
+            }
+
+            LayoutElement le = badge.GetComponent<LayoutElement>();
+            le.flexibleWidth = flexWeight;
+            le.minWidth = 170f;
+            le.preferredHeight = 52f;
+
+            label.transform.SetParent(badge.transform, false);
+            RectTransform rt = label.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(12f, 4f);
+            rt.offsetMax = new Vector2(-12f, -4f);
+
+            label.color = textColor;
+            label.fontStyle = FontStyles.Bold;
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 18f;
+            label.fontSizeMax = 28f;
+            if (font != null)
+            {
+                label.font = font;
+            }
+
+            Shadow shadow = label.GetComponent<Shadow>() ?? label.gameObject.AddComponent<Shadow>();
+            shadow.effectDistance = new Vector2(1.5f, -1.5f);
+            shadow.effectColor = new Color(1f, 1f, 1f, 0.45f);
         }
 
         private void LevelVictory()

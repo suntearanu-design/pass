@@ -107,6 +107,11 @@ namespace MasakMasak.Gameplay
             if (completionBanner != null) completionBanner.SetActive(false);
 
             UpdateRecipe();
+
+            if (currentLevel != 1 || dialogueManager == null)
+            {
+                StartCooking();
+            }
         }
 
         /// <summary>Menyiapkan resep & status langkah untuk semua menu yang terbuka di level ini.</summary>

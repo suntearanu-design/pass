@@ -15,17 +15,17 @@ namespace MasakMasak.Core
 
         public static void LoadMainMenu()
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(MainMenuScene);
+            SceneTransition.LoadScene(MainMenuScene);
         }
 
         public static void LoadLevelSelect()
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(LevelSelectScene);
+            SceneTransition.LoadScene(LevelSelectScene);
         }
 
         public static void LoadGameplay()
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(GameplayScene);
+            SceneTransition.LoadScene(GameplayScene);
         }
 
         public static void QuitGame()

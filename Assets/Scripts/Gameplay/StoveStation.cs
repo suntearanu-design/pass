@@ -29,6 +29,25 @@ namespace MasakMasak.Gameplay
         [SerializeField] private BurnerSlot[] burners;
         [SerializeField] private float cookDuration = 3.0f;
 
+        public Sprite RawChickenSprite => GetSprite(rawChickenButton);
+        public Sprite RawSpinachSprite => GetSprite(rawSpinachButton);
+        public Sprite CookedChickenSprite => (burners != null && burners.Length > 0) ? burners[0].cookedChickenSprite : null;
+        public Sprite CookedVeggieSprite => (burners != null && burners.Length > 0) ? burners[0].cookedVeggieSprite : null;
+
+        private static Sprite GetSprite(Component c)
+        {
+            if (c == null) return null;
+            Image[] images = c.GetComponentsInChildren<Image>(true);
+            for (int i = 0; i < images.Length; i++)
+            {
+                if (images[i] != null && images[i].sprite != null)
+                {
+                    return images[i].sprite;
+                }
+            }
+            return null;
+        }
+
         private void Start()
         {
             if (rawChickenButton != null)
@@ -58,18 +77,50 @@ namespace MasakMasak.Gameplay
 
         public void OnRawChickenClicked()
         {
-            BurnerSlot emptySlot = GetEmptyBurner();
-            if (emptySlot == null) return;
-
-            StartCoroutine(CookRoutine(emptySlot, MenuId.Ayam, emptySlot.cookedChickenSprite));
+            StartCookFromButton(rawChickenButton, MenuId.Ayam);
         }
 
         public void OnRawSpinachClicked()
         {
+            StartCookFromButton(rawSpinachButton, MenuId.Sayur);
+        }
+
+        private void StartCookFromButton(Button sourceButton, MenuId dish)
+        {
             BurnerSlot emptySlot = GetEmptyBurner();
             if (emptySlot == null) return;
 
-            StartCoroutine(CookRoutine(emptySlot, MenuId.Sayur, emptySlot.cookedVeggieSprite));
+            Sprite cookedSprite = dish == MenuId.Ayam
+                ? emptySlot.cookedChickenSprite
+                : emptySlot.cookedVeggieSprite;
+
+            Transform target = emptySlot.foodImage != null
+                ? emptySlot.foodImage.transform
+                : (emptySlot.burnerButton != null ? emptySlot.burnerButton.transform : null);
+
+            if (sourceButton != null && target != null)
+            {
+                Sprite rawSprite = GetSprite(sourceButton);
+#if UNITY_EDITOR
+                if (rawSprite == null)
+                {
+                    string fallbackPath = dish == MenuId.Ayam
+                        ? "Assets/Sprites/FoodAndDrink/ayam_mentah.png"
+                        : "Assets/Sprites/FoodAndDrink/sayur_bayam.png";
+                    rawSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(fallbackPath);
+                }
+#endif
+                emptySlot.isCooking = true;
+                FoodFlyAnimator.Fly(
+                    sourceButton,
+                    target,
+                    rawSprite,
+                    onArrived: () => StartCoroutine(CookRoutine(emptySlot, dish, cookedSprite)));
+            }
+            else
+            {
+                StartCoroutine(CookRoutine(emptySlot, dish, cookedSprite));
+            }
         }
 
         private BurnerSlot GetEmptyBurner()
@@ -141,7 +192,8 @@ namespace MasakMasak.Gameplay
             BurnerSlot burner = burners[index];
             if (!burner.isCooked) return;
 
-            bool served = RestaurantGameManager.Instance.TryServeDish(burner.cookedDish);
+            Component source = burner.foodImage != null ? (Component)burner.foodImage : burner.burnerButton;
+            bool served = RestaurantGameManager.Instance.TryServeDish(burner.cookedDish, source);
             if (served)
             {
                 ResetBurner(burner);

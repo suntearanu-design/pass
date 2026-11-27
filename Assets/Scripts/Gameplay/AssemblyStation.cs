@@ -17,6 +17,28 @@ namespace MasakMasak.Gameplay
         [SerializeField] private Button sandwichDisplayButton;
         [SerializeField] private Image workInProgressImage;
 
+        public Sprite BreadSprite => GetSprite(breadButton);
+        public Sprite LettuceSprite => GetSprite(lettuceButton);
+        public Sprite TomatoSprite => GetSprite(tomatoButton);
+        public Sprite CucumberSprite => GetSprite(cucumberButton);
+        public Sprite EggSprite => GetSprite(eggButton);
+        public Sprite SaladSprite => GetSprite(saladDisplayButton);
+        public Sprite SandwichSprite => GetSprite(sandwichDisplayButton);
+
+        private static Sprite GetSprite(Component c)
+        {
+            if (c == null) return null;
+            Image[] images = c.GetComponentsInChildren<Image>(true);
+            for (int i = 0; i < images.Length; i++)
+            {
+                if (images[i] != null && images[i].sprite != null)
+                {
+                    return images[i].sprite;
+                }
+            }
+            return null;
+        }
+
         // Assembly tracking
         private bool hasBread = false;
         private bool hasLettuce = false;
@@ -69,32 +91,60 @@ namespace MasakMasak.Gameplay
 
         public void OnBreadClicked()
         {
-            hasBread = true;
-            CheckCompletion();
+            FlyIngredientToBoard(breadButton, "Assets/Sprites/FoodAndDrink/sandwich_roti.png", () => hasBread = true);
         }
 
         public void OnLettuceClicked()
         {
-            hasLettuce = true;
-            CheckCompletion();
+            FlyIngredientToBoard(lettuceButton, "Assets/Sprites/FoodAndDrink/sandwich_selada.png", () => hasLettuce = true);
         }
 
         public void OnTomatoClicked()
         {
-            hasTomato = true;
-            CheckCompletion();
+            FlyIngredientToBoard(tomatoButton, "Assets/Sprites/FoodAndDrink/sandwich_tomat.png", () => hasTomato = true);
         }
 
         public void OnCucumberClicked()
         {
-            hasCucumber = true;
-            CheckCompletion();
+            FlyIngredientToBoard(cucumberButton, "Assets/Sprites/FoodAndDrink/sandwich_timun.png", () => hasCucumber = true);
         }
 
         public void OnEggClicked()
         {
-            hasEgg = true;
-            CheckCompletion();
+            FlyIngredientToBoard(eggButton, "Assets/Sprites/FoodAndDrink/sandwich_telur.png", () => hasEgg = true);
+        }
+
+        private void FlyIngredientToBoard(Button sourceButton, string fallbackSpritePath, System.Action markIngredient)
+        {
+            Transform target = workInProgressImage != null
+                ? workInProgressImage.transform
+                : (sandwichDisplayButton != null ? sandwichDisplayButton.transform :
+                  (saladDisplayButton != null ? saladDisplayButton.transform : transform));
+
+            if (sourceButton != null && target != null)
+            {
+                Sprite sprite = GetSprite(sourceButton);
+#if UNITY_EDITOR
+                if (sprite == null && !string.IsNullOrEmpty(fallbackSpritePath))
+                {
+                    sprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(fallbackSpritePath);
+                }
+#endif
+                FoodFlyAnimator.Fly(
+                    sourceButton,
+                    target,
+                    sprite,
+                    onArrived: () =>
+                    {
+                        markIngredient?.Invoke();
+                        CheckCompletion();
+                    });
+            }
+            else
+            {
+                markIngredient?.Invoke();
+                CheckCompletion();
+            }
         }
 
         private void CheckCompletion()
@@ -115,7 +165,7 @@ namespace MasakMasak.Gameplay
         {
             if (!saladReady) return;
 
-            bool served = RestaurantGameManager.Instance.TryServeDish(MenuId.Salad);
+            bool served = RestaurantGameManager.Instance.TryServeDish(MenuId.Salad, saladDisplayButton);
             if (served)
             {
                 ClearBoard();
@@ -126,7 +176,7 @@ namespace MasakMasak.Gameplay
         {
             if (!sandwichReady) return;
 
-            bool served = RestaurantGameManager.Instance.TryServeDish(MenuId.Sandwich);
+            bool served = RestaurantGameManager.Instance.TryServeDish(MenuId.Sandwich, sandwichDisplayButton);
             if (served)
             {
                 ClearBoard();
