@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using MasakMasak.Core;
 
 namespace MasakMasak.UI
 {
@@ -38,6 +39,9 @@ namespace MasakMasak.UI
 
             if (volumeSlider != null)
             {
+                float currentVol = AudioManager.EnsureInstance().MasterVolume;
+                volumeSlider.SetValueWithoutNotify(currentVol);
+                UpdateVolumeLabel(currentVol);
                 volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
             }
         }
@@ -46,6 +50,13 @@ namespace MasakMasak.UI
         {
             SetVisible(true);
             ShowTab(0);
+
+            if (volumeSlider != null)
+            {
+                float currentVol = AudioManager.EnsureInstance().MasterVolume;
+                volumeSlider.SetValueWithoutNotify(currentVol);
+                UpdateVolumeLabel(currentVol);
+            }
 
             if (EventSystem.current != null && backButton != null)
             {
@@ -64,12 +75,16 @@ namespace MasakMasak.UI
 
         private void OnVolumeChanged(float value)
         {
+            AudioManager.EnsureInstance().SetMasterVolume(value);
+            UpdateVolumeLabel(value);
+        }
+
+        private void UpdateVolumeLabel(float value)
+        {
             if (volumeValueText != null)
             {
                 volumeValueText.text = Mathf.RoundToInt(value * 100f) + "%";
             }
-
-            Debug.Log("[Settings] Master volume set to " + Mathf.RoundToInt(value * 100f) + "%");
         }
 
         private void ShowTab(int index)

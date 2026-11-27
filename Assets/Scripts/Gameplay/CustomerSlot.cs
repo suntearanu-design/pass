@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using MasakMasak.Core;
 
 namespace MasakMasak.Gameplay
 {
@@ -67,6 +68,7 @@ namespace MasakMasak.Gameplay
             if (floatingFeedbackText != null) floatingFeedbackText.gameObject.SetActive(false);
 
             UpdatePatienceVisual();
+            AudioManager.EnsureInstance().PlayCustomerVoice();
         }
 
         public void TickPatience(float deltaTime)
@@ -108,6 +110,7 @@ namespace MasakMasak.Gameplay
             if (!IsOccupied) return;
 
             isLeaving = true;
+            AudioManager.EnsureInstance().PlayCoin();
             StartCoroutine(ServeRoutine());
         }
 

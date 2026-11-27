@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using MasakMasak.Core;
 
 namespace MasakMasak.Gameplay
 {
@@ -81,7 +82,11 @@ namespace MasakMasak.Gameplay
                 blenderAnimator.Play();
             }
 
+            AudioManager.EnsureInstance().StartBlender();
+
             yield return new WaitForSeconds(blendDuration);
+
+            AudioManager.EnsureInstance().StopBlender();
 
             if (blenderAnimator != null)
             {

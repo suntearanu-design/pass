@@ -53,6 +53,7 @@ namespace MasakMasak.Gameplay
         private int targetCustomers = 4;
         private float roundTimer = 90f;
         private bool isGameActive = false;
+        private bool timerWarningStarted = false;
         private Coroutine spawnCoroutine;
 
         public int CurrentLevel => currentLevel;
@@ -199,6 +200,12 @@ namespace MasakMasak.Gameplay
             if (!isGameActive) return;
 
             roundTimer -= Time.deltaTime;
+            if (roundTimer <= 15f && roundTimer > 0f && !timerWarningStarted)
+            {
+                timerWarningStarted = true;
+                AudioManager.EnsureInstance().StartTimerWarning();
+            }
+
             if (roundTimer <= 0f)
             {
                 roundTimer = 0f;
@@ -370,6 +377,7 @@ namespace MasakMasak.Gameplay
         {
             isGameActive = false;
             if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
+            AudioManager.EnsureInstance().StopTimerWarning();
 
             if (winPanel != null)
             {
@@ -385,6 +393,7 @@ namespace MasakMasak.Gameplay
         {
             isGameActive = false;
             if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
+            AudioManager.EnsureInstance().StopTimerWarning();
 
             if (losePanel != null)
             {

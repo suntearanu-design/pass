@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using MasakMasak.Core;
 
 namespace MasakMasak.Gameplay
 {
@@ -90,6 +91,7 @@ namespace MasakMasak.Gameplay
             burner.isCooked = false;
             burner.cookedDish = dish;
             SetBurnerDraggable(burner, false);
+            UpdateCookingAudio();
 
             if (burner.cookingProgressFill != null)
             {
@@ -117,6 +119,7 @@ namespace MasakMasak.Gameplay
 
             burner.isCooking = false;
             burner.isCooked = true;
+            UpdateCookingAudio();
 
             if (burner.cookingProgressFill != null)
             {
@@ -152,6 +155,34 @@ namespace MasakMasak.Gameplay
             SetBurnerDraggable(burner, false);
             if (burner.cookingProgressFill != null) burner.cookingProgressFill.gameObject.SetActive(false);
             if (burner.foodImage != null) burner.foodImage.gameObject.SetActive(false);
+            UpdateCookingAudio();
+        }
+
+        private void UpdateCookingAudio()
+        {
+            bool anyFrying = false;
+            bool anyBoiling = false;
+
+            if (burners != null)
+            {
+                foreach (var b in burners)
+                {
+                    if (b != null && b.isCooking)
+                    {
+                        if (b.cookedDish == MenuId.Sayur)
+                            anyBoiling = true;
+                        else
+                            anyFrying = true;
+                    }
+                }
+            }
+
+            AudioManager audio = AudioManager.EnsureInstance();
+            if (anyFrying) audio.StartCooking();
+            else audio.StopCooking();
+
+            if (anyBoiling) audio.StartBoiling();
+            else audio.StopBoiling();
         }
 
         /// <summary>Masakan yang sudah matang bisa diseret dari tungku ke tempat sampah.</summary>

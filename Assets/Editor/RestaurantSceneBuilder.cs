@@ -293,12 +293,19 @@ namespace MasakMasak.EditorTools
             SetField(dessertStation, "milkDispenserButton", milkDispenserBtn);
             SetField(dessertStation, "milkGlassButton", milkGlassBtn);
 
-            // Top HUD Bar
-            Image topHud = CreateColorBox("TopHUD", boardRt, new Color(0.12f, 0.08f, 0.04f, 0.88f), new Vector2(735f, 32f), new Vector2(0f, 153f));
-            TextMeshProUGUI levelText = CreateTMP("LevelText", topHud.transform, "LEVEL 1", 14, Color.white, font, TextAlignmentOptions.Left, new Vector2(-280f, 0f), new Vector2(140f, 25f));
-            TextMeshProUGUI timerText = CreateTMP("TimerText", topHud.transform, "01:30", 14, Color.yellow, font, TextAlignmentOptions.Center, new Vector2(0f, 0f), new Vector2(100f, 25f));
-            TextMeshProUGUI scoreText = CreateTMP("ScoreText", topHud.transform, "0 KOIN", 14, new Color(1f, 0.85f, 0.2f), font, TextAlignmentOptions.Right, new Vector2(160f, 0f), new Vector2(120f, 25f));
-            TextMeshProUGUI orderCountText = CreateTMP("OrderCountText", topHud.transform, "PESANAN: 0/4", 14, Color.white, font, TextAlignmentOptions.Right, new Vector2(285f, 0f), new Vector2(120f, 25f));
+            // Top HUD Bar (anchored to top of screen on RestaurantGameUI)
+            Image topHud = CreateColorBox("TopHUD", root.transform, new Color(0.12f, 0.08f, 0.04f, 0.88f), new Vector2(0f, 75f), Vector2.zero);
+            RectTransform topHudRt = topHud.rectTransform;
+            topHudRt.anchorMin = new Vector2(0f, 1f);
+            topHudRt.anchorMax = new Vector2(1f, 1f);
+            topHudRt.pivot = new Vector2(0.5f, 1f);
+            topHudRt.anchoredPosition = Vector2.zero;
+            topHudRt.sizeDelta = new Vector2(0f, 75f);
+
+            TextMeshProUGUI levelText = CreateTMP("LevelText", topHud.transform, "LEVEL 1", 34, Color.white, font, TextAlignmentOptions.Left, new Vector2(-720f, 0f), new Vector2(360f, 60f));
+            TextMeshProUGUI timerText = CreateTMP("TimerText", topHud.transform, "01:30", 34, Color.yellow, font, TextAlignmentOptions.Center, new Vector2(0f, 0f), new Vector2(260f, 60f));
+            TextMeshProUGUI scoreText = CreateTMP("ScoreText", topHud.transform, "0 KOIN", 34, new Color(1f, 0.85f, 0.2f), font, TextAlignmentOptions.Right, new Vector2(420f, 0f), new Vector2(280f, 60f));
+            TextMeshProUGUI orderCountText = CreateTMP("OrderCountText", topHud.transform, "PESANAN: 0/4", 34, Color.white, font, TextAlignmentOptions.Right, new Vector2(740f, 0f), new Vector2(320f, 60f));
 
             // Win & Lose Modals
             GameObject winModal = CreateModalPanel("WinPanel", boardRt, bubblePanel, font, "LEVEL SELESAI!", out TextMeshProUGUI winSub, out Button winNext, out Button winSelect);
