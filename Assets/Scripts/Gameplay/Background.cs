@@ -11,7 +11,7 @@ namespace MasakMasak.Gameplay
         [SerializeField] private Vector2 size = new Vector2(16f, 9f);
         [SerializeField] private int sortingOrder = -100;
 
-        private SpriteRenderer renderer;
+        private SpriteRenderer spriteRenderer;
 
         private void Awake()
         {
@@ -21,29 +21,29 @@ namespace MasakMasak.Gameplay
 
         private void EnsureRenderer()
         {
-            renderer = GetComponent<SpriteRenderer>();
-            if (renderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
+            if (spriteRenderer == null)
             {
-                renderer = gameObject.AddComponent<SpriteRenderer>();
+                spriteRenderer = gameObject.AddComponent<SpriteRenderer>();
             }
         }
 
         private void ApplySettings()
         {
-            renderer.drawMode = SpriteDrawMode.Simple;
-            renderer.size = size;
-            renderer.sortingOrder = sortingOrder;
+            spriteRenderer.drawMode = SpriteDrawMode.Simple;
+            spriteRenderer.size = size;
+            spriteRenderer.sortingOrder = sortingOrder;
 
             if (backgroundSprite != null)
             {
-                renderer.sprite = backgroundSprite;
+                spriteRenderer.sprite = backgroundSprite;
             }
             else
             {
                 var loaded = Resources.Load<Sprite>("Backgrounds/background");
                 if (loaded != null)
                 {
-                    renderer.sprite = loaded;
+                    spriteRenderer.sprite = loaded;
                 }
             }
 

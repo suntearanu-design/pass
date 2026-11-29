@@ -607,7 +607,21 @@ namespace MasakMasak.Gameplay
         private static Sprite LoadAssetSprite(string assetPath)
         {
 #if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+            // Coba muat langsung sebagai Sprite (aset yang importer-nya sudah disetel ke Sprite).
+            Sprite s = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+            if (s != null) return s;
+
+            // Fallback: aset mungkin diimpor sebagai Texture2D (Default). Buat Sprite dari teksturnya
+            // agar gambar tetap tampil di Buku Resep tanpa harus mengubah importer setiap file.
+            var tex = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(assetPath);
+            if (tex != null)
+            {
+                return UnityEngine.Sprite.Create(
+                    tex,
+                    new UnityEngine.Rect(0f, 0f, tex.width, tex.height),
+                    new UnityEngine.Vector2(0.5f, 0.5f));
+            }
+            return null;
 #else
             return null;
 #endif

@@ -129,7 +129,13 @@ namespace MasakMasak.UI
 
         private void OnLevelSelected(int index)
         {
-            GameScenes.SelectedLevel = index + 1;
+            int levelNumber = index + 1;
+            if (!GameScenes.IsLevelUnlocked(levelNumber))
+            {
+                Debug.Log("[LevelSelect] Level " + levelNumber + " masih terkunci. Selesaikan level sebelumnya terlebih dahulu.");
+                return;
+            }
+            GameScenes.SelectedLevel = levelNumber;
             Debug.Log("[LevelSelect] Level " + GameScenes.SelectedLevel + " selected");
             GameScenes.LoadGameplay();
         }

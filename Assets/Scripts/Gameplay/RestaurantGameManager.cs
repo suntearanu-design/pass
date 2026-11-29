@@ -536,6 +536,9 @@ namespace MasakMasak.Gameplay
             if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
             AudioManager.EnsureInstance().StopTimerWarning();
 
+            // Tandai level ini sebagai selesai sehingga level berikutnya terbuka di Level Select.
+            GameScenes.UnlockLevel(currentLevel);
+
             if (winPanel != null)
             {
                 winPanel.SetActive(true);

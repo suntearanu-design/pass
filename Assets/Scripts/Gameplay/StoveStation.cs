@@ -253,7 +253,7 @@ namespace MasakMasak.Gameplay
             drag.OnDiscard = () => ResetBurner(slot);
         }
 
-        private static void SetBurnerDraggable(BurnerSlot burner, bool canDrag)
+        private void SetBurnerDraggable(BurnerSlot burner, bool canDrag)
         {
             if (burner == null || burner.foodImage == null) return;
 

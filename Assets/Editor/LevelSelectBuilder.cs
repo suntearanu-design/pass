@@ -16,6 +16,12 @@ namespace MasakMasak.EditorTools
         private const string MainMenuPath = "Assets/Scenes/MainMenu.unity";
         private const string GameplayPath = "Assets/Scenes/Gameplay.unity";
 
+        // Aset tema masak-masak
+        private const string BgBlurPath = "Assets/Background/bg_restoran_blur.png";
+        private const string ChefIconPath = "Assets/UI/icon_chef.png";
+        private const string FontPath = "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset";
+        private const string PanelCreamPath = "Assets/UI/panel_cream.png";
+
         private const float NodeDiameter = 220f;
         private const float ContentWidth = 3840f; // 2x lebar layar, agar peta bisa di-scroll horizontal
 
@@ -32,18 +38,26 @@ namespace MasakMasak.EditorTools
 
         private static readonly float[] ConnectorCurvatures = { -40f, 40f, -40f, 30f };
 
-        private static readonly Color White = new Color(1f, 1f, 1f, 1f);
-        private static readonly Color CircleGray = new Color(0.851f, 0.851f, 0.851f, 1f);
-        private static readonly Color TextBlack = new Color(0.067f, 0.067f, 0.067f, 1f);
-        private static readonly Color MutedText = new Color(0.45f, 0.45f, 0.45f, 1f);
-        private static readonly Color ConnectorGray = new Color(0.45f, 0.45f, 0.45f, 1f);
-        private static readonly Color LightGray = new Color(0.933f, 0.933f, 0.933f, 1f);
-        private static readonly Color PressedGray = new Color(0.8f, 0.8f, 0.8f, 1f);
-        private static readonly Color HoverGray = new Color(0.92f, 0.92f, 0.92f, 1f);
+        // Palet warna tema masak-masak (coklat/oranye hangat)
+        private static readonly Color BrownDark = new Color(0.30f, 0.14f, 0.03f, 1f);
+        private static readonly Color BrownMid = new Color(0.55f, 0.30f, 0.10f, 1f);
+        private static readonly Color Orange = new Color(0.88f, 0.45f, 0.10f, 1f);
+        private static readonly Color Cream = new Color(0.98f, 0.94f, 0.85f, 1f);
+        private static readonly Color TextBrown = new Color(0.20f, 0.10f, 0.05f, 1f);
+        private static readonly Color ConnectorBrown = new Color(0.70f, 0.50f, 0.30f, 1f);
+        private static readonly Color NodeLocked = new Color(0.6f, 0.6f, 0.6f, 0.7f);
+        private static readonly Color OutlaneSoft = new Color(1f, 0.82f, 0.55f, 0.55f); // outer ring lembut, tidak mencolok
+
+        private static Sprite bgBlurSprite;
+        private static Sprite chefIconSprite;
+        private static Sprite panelCreamSprite;
+        private static TMP_FontAsset bangersFont;
 
         [MenuItem("Tools/MasakMasak/Build Level Select Scene")]
         public static void BuildLevelSelect()
         {
+            LoadThemeAssets();
+
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             BuildCamera();
@@ -69,7 +83,9 @@ namespace MasakMasak.EditorTools
             Button[] levelButtons = new Button[LevelPositions.Length];
             for (int i = 0; i < LevelPositions.Length; i++)
             {
-                levelButtons[i] = CreateLevelButton((RectTransform)levelsGo.transform, "Level" + (i + 1), "Level " + (i + 1), LevelPositions[i]);
+                int levelNumber = i + 1;
+                bool isUnlocked = GameScenes.IsLevelUnlocked(levelNumber);
+                levelButtons[i] = CreateLevelButton((RectTransform)levelsGo.transform, "Level" + levelNumber, "Level " + levelNumber, LevelPositions[i], levelNumber, isUnlocked);
 
                 ScrollIntoViewOnSelect scrollIntoView = levelButtons[i].gameObject.AddComponent<ScrollIntoViewOnSelect>();
                 SetSerializedField(scrollIntoView, "scrollRect", scrollRect);
@@ -79,6 +95,8 @@ namespace MasakMasak.EditorTools
             {
                 CreateConnector((RectTransform)connectorsGo.transform, "Connector" + (i + 1), LevelPositions[i], LevelPositions[i + 1], ConnectorCurvatures[i]);
             }
+
+            // Tidak ada dekorasi makanan di sekitar level (permintaan pengguna: background blur polosan saja).
 
             CreateScrollbar(rootRT, scrollRect);
 
@@ -105,6 +123,28 @@ namespace MasakMasak.EditorTools
             AssetDatabase.Refresh();
         }
 
+        private static void LoadThemeAssets()
+        {
+            bgBlurSprite = AssetDatabase.LoadAssetAtPath<Sprite>(BgBlurPath);
+            if (bgBlurSprite == null)
+            {
+                var tex = AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(BgBlurPath);
+                if (tex != null)
+                    bgBlurSprite = UnityEngine.Sprite.Create(tex, new UnityEngine.Rect(0f, 0f, tex.width, tex.height), new UnityEngine.Vector2(0.5f, 0.5f));
+            }
+
+            chefIconSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ChefIconPath);
+            if (chefIconSprite == null)
+            {
+                var tex = AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(ChefIconPath);
+                if (tex != null)
+                    chefIconSprite = UnityEngine.Sprite.Create(tex, new UnityEngine.Rect(0f, 0f, tex.width, tex.height), new UnityEngine.Vector2(0.5f, 0.5f));
+            }
+
+            panelCreamSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PanelCreamPath);
+            bangersFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        }
+
         private static void BuildCamera()
         {
             GameObject camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
@@ -113,7 +153,7 @@ namespace MasakMasak.EditorTools
             Camera cam = camGo.GetComponent<Camera>();
             cam.orthographic = true;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = White;
+            cam.backgroundColor = new Color(0.94f, 0.88f, 0.72f, 1f);
             cam.nearClipPlane = -10f;
             cam.farClipPlane = 100f;
         }
@@ -142,8 +182,15 @@ namespace MasakMasak.EditorTools
             SetStretch((RectTransform)bg.transform);
 
             Image image = bg.AddComponent<Image>();
-            image.color = White;
+            image.color = new Color(0.94f, 0.88f, 0.72f, 1f);
             image.raycastTarget = false;
+
+            if (bgBlurSprite != null)
+            {
+                image.sprite = bgBlurSprite;
+                image.type = Image.Type.Sliced;
+                image.fillCenter = true;
+            }
         }
 
         private static ScrollRect BuildLevelScroll(RectTransform parent, out RectTransform contentRT)
@@ -193,7 +240,7 @@ namespace MasakMasak.EditorTools
             SetFixedRect(rt, new Vector2(520f, 10f), new Vector2(0f, -512f));
 
             Image track = go.AddComponent<Image>();
-            track.color = new Color(0.88f, 0.88f, 0.88f, 1f);
+            track.color = new Color(0.94f, 0.88f, 0.72f, 1f);
             track.raycastTarget = true;
 
             Scrollbar scrollbar = go.AddComponent<Scrollbar>();
@@ -206,7 +253,7 @@ namespace MasakMasak.EditorTools
             SetStretch(handleRT);
 
             Image handle = handleGo.AddComponent<Image>();
-            handle.color = new Color(0.5f, 0.5f, 0.5f, 1f);
+            handle.color = Orange;
             handle.raycastTarget = true;
 
             scrollbar.handleRect = handleRT;
@@ -214,10 +261,10 @@ namespace MasakMasak.EditorTools
             scrollbar.value = 0f;
 
             ColorBlock colors = scrollbar.colors;
-            colors.normalColor = White;
+            colors.normalColor = Color.white;
             colors.highlightedColor = new Color(0.85f, 0.85f, 0.85f, 1f);
             colors.pressedColor = new Color(0.7f, 0.7f, 0.7f, 1f);
-            colors.selectedColor = White;
+            colors.selectedColor = Color.white;
             colors.fadeDuration = 0.1f;
             scrollbar.colors = colors;
 
@@ -225,38 +272,78 @@ namespace MasakMasak.EditorTools
             return scrollbar;
         }
 
-        private static Button CreateLevelButton(RectTransform parent, string goName, string label, Vector2 position)
+        private static Button CreateLevelButton(RectTransform parent, string goName, string label, Vector2 position, int levelNumber, bool isUnlocked)
         {
             GameObject go = new GameObject(goName, typeof(RectTransform));
             RectTransform rt = (RectTransform)go.transform;
             go.transform.SetParent(parent, false);
             SetFixedRect(rt, new Vector2(NodeDiameter, NodeDiameter), position);
 
+            // Warna lingkaran: oranye kalau terbuka, abu-abu kalau terkunci.
+            Color circleColor = isUnlocked ? Orange : new Color(0.55f, 0.55f, 0.55f, 1f);
+            Color borderColor = isUnlocked ? BrownDark : new Color(0.35f, 0.35f, 0.35f, 1f);
+            Color textColor = isUnlocked ? BrownDark : new Color(0.75f, 0.75f, 0.75f, 1f);
+
             RoundedRectImage circle = go.AddComponent<RoundedRectImage>();
-            circle.color = CircleGray;
+            circle.color = circleColor;
             circle.raycastTarget = true;
             SetSerializedField(circle, "cornerRadius", NodeDiameter * 0.5f);
             SetSerializedField(circle, "cornerSegments", 32);
 
+            // Border coklat di sekitar lingkaran.
+            GameObject borderGo = new GameObject("Border", typeof(RectTransform));
+            RectTransform borderRt = (RectTransform)borderGo.transform;
+            borderGo.transform.SetParent(rt, false);
+            borderRt.anchorMin = Vector2.zero;
+            borderRt.anchorMax = Vector2.one;
+            borderRt.pivot = new Vector2(0.5f, 0.5f);
+            borderRt.offsetMin = new Vector2(-4f, -4f);
+            borderRt.offsetMax = new Vector2(4f, 4f);
+            RoundedRectImage border = borderGo.AddComponent<RoundedRectImage>();
+            border.color = borderColor;
+            SetSerializedField(border, "cornerRadius", (NodeDiameter * 0.5f) + 4f);
+            SetSerializedField(border, "cornerSegments", 32);
+            border.raycastTarget = false;
+
+            // Outer ring (outlane) warna lembut di luar border — GameObjectnya sedikit lebih besar
+            // dari lingkaran utama agar muncul sebagai bingkai di tepi luar, bukan menutupi tengah.
+            GameObject outlaneGo = new GameObject("Outlane", typeof(RectTransform));
+            RectTransform outlaneRt = (RectTransform)outlaneGo.transform;
+            outlaneGo.transform.SetParent(rt, false);
+            outlaneGo.transform.SetSiblingIndex(0);
+            float outlaneSize = NodeDiameter + 16f;
+            outlaneRt.anchorMin = new Vector2(0.5f, 0.5f);
+            outlaneRt.anchorMax = new Vector2(0.5f, 0.5f);
+            outlaneRt.pivot = new Vector2(0.5f, 0.5f);
+            outlaneRt.sizeDelta = new Vector2(outlaneSize, outlaneSize);
+            outlaneRt.anchoredPosition = Vector2.zero;
+            RoundedRectImage outlane = outlaneGo.AddComponent<RoundedRectImage>();
+            outlane.color = isUnlocked ? OutlaneSoft : new Color(0.5f, 0.5f, 0.5f, 0.35f);
+            SetSerializedField(outlane, "cornerRadius", outlaneSize * 0.5f);
+            SetSerializedField(outlane, "cornerSegments", 32);
+            outlane.raycastTarget = false;
+
             Button button = go.AddComponent<Button>();
             button.targetGraphic = circle;
             button.transition = Selectable.Transition.ColorTint;
+            button.interactable = isUnlocked;
 
             ColorBlock colors = button.colors;
-            colors.normalColor = White;
-            colors.highlightedColor = HoverGray;
-            colors.selectedColor = HoverGray;
-            colors.pressedColor = PressedGray;
-            colors.disabledColor = new Color(1f, 1f, 1f, 0.5f);
+            colors.normalColor = circleColor;
+            colors.highlightedColor = isUnlocked ? new Color(1f, 0.6f, 0.2f, 1f) : new Color(0.65f, 0.65f, 0.65f, 1f);
+            colors.selectedColor = isUnlocked ? new Color(1f, 0.6f, 0.2f, 1f) : new Color(0.65f, 0.65f, 0.65f, 1f);
+            colors.pressedColor = isUnlocked ? BrownDark : new Color(0.35f, 0.35f, 0.35f, 1f);
+            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.7f);
             colors.colorMultiplier = 1f;
             colors.fadeDuration = 0.1f;
             button.colors = colors;
 
             MenuButton menuButton = go.AddComponent<MenuButton>();
-            SetSerializedField(menuButton, "hoverScale", 1.06f);
+            SetSerializedField(menuButton, "hoverScale", 1.08f);
             SetSerializedField(menuButton, "animationDuration", 0.12f);
 
-            AddLabelTMP(go.transform, label, 34, TextBlack);
+            // Angka level di tengah lingkaran.
+            AddLabelTMP(go.transform, levelNumber.ToString(), 48, textColor);
 
             return button;
         }
@@ -267,9 +354,9 @@ namespace MasakMasak.EditorTools
             SetStretch((RectTransform)go.transform);
 
             DashedCurveGraphic line = go.AddComponent<DashedCurveGraphic>();
-            line.color = ConnectorGray;
+            line.color = ConnectorBrown;
             line.raycastTarget = false;
-            line.Thickness = 5f;
+            line.Thickness = 6f;
             line.DashLength = 24f;
             line.GapLength = 15f;
 
@@ -285,18 +372,39 @@ namespace MasakMasak.EditorTools
 
         private static Button BuildHeader(RectTransform parent)
         {
-            TextMeshProUGUI title = CreateLabelTMP(parent, "Title", "SELECT LEVEL",
-                54, TextBlack, new Vector2(600f, 66f), new Vector2(0f, 470f), TextAlignmentOptions.Center);
+            // Judul "SELEKSI LEVEL" dengan font Bangers dan warna coklat.
+            TextMeshProUGUI title = CreateLabelTMP(parent, "Title", "SELEKSI LEVEL",
+                60, TextBrown, new Vector2(700f, 80f), new Vector2(0f, 470f), TextAlignmentOptions.Center);
             title.fontStyle = FontStyles.Bold;
+            if (bangersFont != null) title.font = bangersFont;
 
-            CreateLabelTMP(parent, "Subtitle", "Choose a level to start cooking",
-                22, MutedText, new Vector2(500f, 30f), new Vector2(0f, 418f), TextAlignmentOptions.Center);
+            // Ikon chef di sisi kiri judul.
+            if (chefIconSprite != null)
+            {
+                GameObject chefGo = new GameObject("ChefIcon", typeof(RectTransform), typeof(Image));
+                RectTransform chefRt = (RectTransform)chefGo.transform;
+                chefGo.transform.SetParent(parent, false);
+                chefRt.anchorMin = new Vector2(0.5f, 0.5f);
+                chefRt.anchorMax = new Vector2(0.5f, 0.5f);
+                chefRt.pivot = new Vector2(0.5f, 0.5f);
+                chefRt.anchoredPosition = new Vector2(-430f, 470f);
+                chefRt.sizeDelta = new Vector2(64f, 64f);
 
-            CreateLabelTMP(parent, "Hint", "DRAG / SCROLL  -  ESC to back",
-                18, MutedText, new Vector2(500f, 26f), new Vector2(0f, -470f), TextAlignmentOptions.Center);
+                Image chefImg = chefGo.GetComponent<Image>();
+                chefImg.sprite = chefIconSprite;
+                chefImg.preserveAspect = true;
+                chefImg.raycastTarget = false;
+                chefImg.color = BrownDark;
+            }
 
-            return CreatePillButton(parent, "BackButton", "BACK",
-                new Vector2(170f, 56f), new Vector2(-825f, 470f), 22);
+            CreateLabelTMP(parent, "Subtitle", "Pilih level untuk memulai memasak",
+                22, BrownMid, new Vector2(600f, 30f), new Vector2(0f, 410f), TextAlignmentOptions.Center);
+
+            CreateLabelTMP(parent, "Hint", "DRAG / SCROLL  -  ESC untuk kembali",
+                16, BrownMid, new Vector2(600f, 24f), new Vector2(0f, -470f), TextAlignmentOptions.Center);
+
+            return CreatePillButton(parent, "BackButton", "KEMBALI",
+                new Vector2(200f, 60f), new Vector2(-850f, 470f), 22);
         }
 
         private static Button CreatePillButton(Transform parent, string goName, string label,
@@ -307,28 +415,29 @@ namespace MasakMasak.EditorTools
             go.transform.SetParent(parent, false);
             SetFixedRect(rt, size, anchoredPosition);
 
+            // Background pill menggunakan warna cream + border coklat (RoundedRectImage hanya mendukung warna).
             RoundedRectImage background = go.AddComponent<RoundedRectImage>();
-            background.color = LightGray;
+            background.color = Cream;
             background.raycastTarget = true;
-            SetSerializedField(background, "cornerRadius", 16f);
-            SetSerializedField(background, "cornerSegments", 12);
+            SetSerializedField(background, "cornerRadius", 20f);
+            SetSerializedField(background, "cornerSegments", 16);
 
             Button button = go.AddComponent<Button>();
             button.targetGraphic = background;
             button.transition = Selectable.Transition.ColorTint;
 
             ColorBlock colors = button.colors;
-            colors.normalColor = White;
-            colors.highlightedColor = HoverGray;
-            colors.selectedColor = HoverGray;
-            colors.pressedColor = PressedGray;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Orange;
+            colors.selectedColor = Orange;
+            colors.pressedColor = BrownDark;
             colors.disabledColor = new Color(1f, 1f, 1f, 0.5f);
             colors.colorMultiplier = 1f;
             colors.fadeDuration = 0.1f;
             button.colors = colors;
 
             go.AddComponent<MenuButton>();
-            AddLabelTMP(go.transform, label, fontSize, TextBlack);
+            AddLabelTMP(go.transform, label, fontSize, TextBrown);
 
             return button;
         }
@@ -366,6 +475,7 @@ namespace MasakMasak.EditorTools
             tmp.raycastTarget = false;
             tmp.enableWordWrapping = true;
             tmp.overflowMode = TextOverflowModes.Overflow;
+            if (bangersFont != null) tmp.font = bangersFont;
             return tmp;
         }
 
