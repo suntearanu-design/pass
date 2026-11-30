@@ -6,6 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
+using MasakMasak.Core;
 using MasakMasak.UI;
 
 namespace MasakMasak.EditorTools

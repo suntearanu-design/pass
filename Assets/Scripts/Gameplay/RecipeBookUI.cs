@@ -372,7 +372,7 @@ namespace MasakMasak.Gameplay
             GameObject row = new GameObject($"Recipe_{menu}", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup));
             row.transform.SetParent(contentRoot, false);
             RectTransform rowRt = (RectTransform)row.transform;
-            rowRt.sizeDelta = new Vector2(0f, 136f);
+            rowRt.sizeDelta = new Vector2(0f, 148f);
 
             Image rowBg = row.GetComponent<Image>();
             rowBg.color = CardBgNormal;
@@ -421,7 +421,7 @@ namespace MasakMasak.Gameplay
             GameObject chip = new GameObject("Chip", typeof(RectTransform), typeof(Image));
             chip.transform.SetParent(parent, false);
             RectTransform chipRt = (RectTransform)chip.transform;
-            chipRt.sizeDelta = new Vector2(116f, 120f);
+            chipRt.sizeDelta = new Vector2(130f, 120f);
 
             Image chipBg = chip.GetComponent<Image>();
             chipBg.color = isResult
@@ -435,7 +435,7 @@ namespace MasakMasak.Gameplay
             iconRt.anchorMax = new Vector2(0.5f, 1f);
             iconRt.pivot = new Vector2(0.5f, 1f);
             iconRt.anchoredPosition = new Vector2(0f, -10f);
-            iconRt.sizeDelta = new Vector2(94f, 94f);
+            iconRt.sizeDelta = new Vector2(110f, 100f);
 
             Image iconImg = iconGo.GetComponent<Image>();
             Sprite tightSprite = SpriteCropper.GetTightSprite(sprite);

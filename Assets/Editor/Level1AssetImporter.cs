@@ -10,10 +10,37 @@ namespace MasakMasak.EditorTools
     {
         private const string Folder = "Assets/Background/AsetLevel1";
 
+        private static readonly string[] SpriteFolders = new[]
+        {
+            "Assets/Background/AsetLevel1",
+            "Assets/Sprites/FoodAndDrink",
+            "Assets/Sprites/Tools"
+        };
+
         [MenuItem("Tools/MasakMasak/Import Level 1 Assets")]
         public static void Import()
         {
-            string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { Folder });
+            ImportFolder(Folder, false);
+        }
+
+        [MenuItem("Tools/MasakMasak/Import All Sprite Assets")]
+        public static void ImportAll()
+        {
+            int total = 0;
+            foreach (string folder in SpriteFolders)
+            {
+                total += ImportFolder(folder, true);
+            }
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[Level1AssetImporter] Total sprite siap: " + total);
+        }
+
+        public static int ImportFolder(string folder, bool enableReadable)
+        {
+            if (!AssetDatabase.IsValidFolder(folder)) return 0;
+
+            string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { folder });
             int count = 0;
 
             foreach (string guid in guids)
@@ -57,6 +84,11 @@ namespace MasakMasak.EditorTools
                     importer.maxTextureSize = 2048;
                     changed = true;
                 }
+                if (enableReadable && !importer.isReadable)
+                {
+                    importer.isReadable = true;
+                    changed = true;
+                }
 
                 if (changed)
                 {
@@ -65,9 +97,13 @@ namespace MasakMasak.EditorTools
                 count++;
             }
 
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-            Debug.Log("[Level1AssetImporter] Sprite siap: " + count + " file dari " + Folder);
+            if (!enableReadable)
+            {
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+            }
+            Debug.Log("[Level1AssetImporter] Sprite siap: " + count + " file dari " + folder);
+            return count;
         }
     }
 
@@ -112,7 +148,7 @@ namespace MasakMasak.EditorTools
                 Debug.LogWarning("[Level1ImportTrigger] " + e.Message);
             }
 
-            Level1AssetImporter.Import();
+            Level1AssetImporter.ImportAll();
         }
     }
 }

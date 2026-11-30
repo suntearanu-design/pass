@@ -22,13 +22,16 @@ namespace MasakMasak.Gameplay
             Texture2D tex = source.texture;
             if (tex == null) return source;
 
+            Rect fullRect = source.rect;
             Rect srcRect = source.textureRect;
-            int w = Mathf.RoundToInt(srcRect.width);
-            int h = Mathf.RoundToInt(srcRect.height);
+            int srcX = Mathf.Clamp(Mathf.FloorToInt(srcRect.x), 0, tex.width - 1);
+            int srcY = Mathf.Clamp(Mathf.FloorToInt(srcRect.y), 0, tex.height - 1);
+            int w = Mathf.Min(Mathf.RoundToInt(srcRect.width), tex.width - srcX);
+            int h = Mathf.Min(Mathf.RoundToInt(srcRect.height), tex.height - srcY);
             if (w <= 4 || h <= 4) return source;
 
             bool flippedY;
-            Color32[] pixels = ReadRectPixels(tex, Mathf.RoundToInt(srcRect.x), Mathf.RoundToInt(srcRect.y), w, h, out flippedY);
+            Color32[] pixels = ReadRectPixels(tex, srcX, srcY, w, h, out flippedY);
             if (pixels == null || pixels.Length != w * h)
             {
                 Cache[source] = source;
@@ -78,15 +81,26 @@ namespace MasakMasak.Gameplay
             int cropW = maxX - minX + 1;
             int cropH = maxY - minY + 1;
 
-            // Jika sudah cukup rapat, pakai sprite asli saja.
-            if (cropW >= w * 0.78f && cropH >= h * 0.78f)
+            // Bandingkan dengan source.rect (bukan textureRect), karena sprite Tight-mesh
+            // punya textureRect yang sudah kecil tapi source.rect masih ukuran kanvas penuh (mis. 735x339).
+            if (cropW >= fullRect.width * 0.92f && cropH >= fullRect.height * 0.92f)
             {
                 Cache[source] = source;
                 return source;
             }
 
-            Rect tightRect = new Rect(srcRect.x + minX, srcRect.y + minY, cropW, cropH);
-            Sprite cropped = Sprite.Create(tex, tightRect, new Vector2(0.5f, 0.5f), source.pixelsPerUnit);
+            int texX = Mathf.Clamp(srcX + minX, 0, tex.width - 1);
+            int texY = Mathf.Clamp(srcY + minY, 0, tex.height - 1);
+            int finalW = Mathf.Min(cropW, tex.width - texX);
+            int finalH = Mathf.Min(cropH, tex.height - texY);
+            if (finalW <= 0 || finalH <= 0)
+            {
+                Cache[source] = source;
+                return source;
+            }
+
+            Rect tightRect = new Rect(texX, texY, finalW, finalH);
+            Sprite cropped = Sprite.Create(tex, tightRect, new Vector2(0.5f, 0.5f), source.pixelsPerUnit, 0, SpriteMeshType.FullRect);
             cropped.name = source.name + "_Cropped";
             Cache[source] = cropped;
             return cropped;
@@ -107,22 +121,37 @@ namespace MasakMasak.Gameplay
             }
 
             flippedY = SystemInfo.graphicsUVStartsAtTop;
-            RenderTexture rt = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32);
-            RenderTexture prev = RenderTexture.active;
-            Graphics.Blit(tex, rt);
-            RenderTexture.active = rt;
+            RenderTexture rt = null;
+            RenderTexture prev = null;
+            try
+            {
+                rt = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32);
+                prev = RenderTexture.active;
+                Graphics.Blit(tex, rt);
+                RenderTexture.active = rt;
 
-            Texture2D readable = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            int readY = flippedY ? (tex.height - y - h) : y;
-            readable.ReadPixels(new Rect(x, readY, w, h), 0, 0);
-            readable.Apply(false, false);
+                Texture2D readable = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                int readY = flippedY ? (tex.height - y - h) : y;
+                readable.ReadPixels(new Rect(x, readY, w, h), 0, 0);
+                readable.Apply(false, false);
 
-            RenderTexture.active = prev;
-            RenderTexture.ReleaseTemporary(rt);
+                RenderTexture.active = prev;
+                prev = null;
+                RenderTexture.ReleaseTemporary(rt);
+                rt = null;
 
-            Color32[] pixels = readable.GetPixels32();
-            Object.Destroy(readable);
-            return pixels;
+                Color32[] pixels = readable.GetPixels32();
+                Object.Destroy(readable);
+                return pixels;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[SpriteCropper] Gagal baca piksel untuk " + tex.name + ": " + e.Message);
+                if (prev != null) RenderTexture.active = prev;
+                if (rt != null) RenderTexture.ReleaseTemporary(rt);
+                flippedY = false;
+                return null;
+            }
         }
     }
 }
