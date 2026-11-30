@@ -58,6 +58,9 @@ namespace MasakMasak.Gameplay
         private Coroutine spawnCoroutine;
 
         public int CurrentLevel => currentLevel;
+        public int CurrentCoins => currentCoins;
+        public int CustomersServed => customersServed;
+        public float RoundTimer => roundTimer;
         public bool IsGameActive => isGameActive;
         public bool IsPaused => isPaused;
 
@@ -71,7 +74,7 @@ namespace MasakMasak.Gameplay
             Instance = this;
             EnsureMenuSprites();
 
-            if (GameScenes.SelectedLevel >= 2)
+            if (GameScenes.SelectedLevel >= 2 || SaveSystem.HasPendingLoad)
             {
                 if (dialogueManager != null)
                 {
@@ -124,7 +127,22 @@ namespace MasakMasak.Gameplay
             if (levelSelectButtonWin != null) levelSelectButtonWin.onClick.AddListener(OnLevelSelectClicked);
             if (levelSelectButtonLose != null) levelSelectButtonLose.onClick.AddListener(OnLevelSelectClicked);
 
-            if (currentLevel == 1 && dialogueManager != null)
+            bool loadedFromSave = false;
+            if (SaveSystem.HasPendingLoad)
+            {
+                SaveSystem.SlotData loaded = SaveSystem.PendingLoadData;
+                SaveSystem.ClearPendingLoad();
+                currentCoins = loaded.Coins;
+                customersServed = Mathf.Clamp(loaded.CustomersServed, 0, Mathf.Max(0, targetCustomers - 1));
+                if (loaded.RoundTimer > 1f)
+                {
+                    roundTimer = loaded.RoundTimer;
+                }
+                loadedFromSave = true;
+                UpdateHud();
+            }
+
+            if (!loadedFromSave && currentLevel == 1 && dialogueManager != null)
             {
                 dialogueManager.DialogueCompleted += StartGame;
             }
@@ -135,7 +153,7 @@ namespace MasakMasak.Gameplay
                     dialogueManager.StopAllCoroutines();
                     dialogueManager.enabled = false;
                 }
-                StartGame();
+                StartGameInternal(!loadedFromSave);
             }
 
             if (customerSlots != null)
@@ -144,6 +162,7 @@ namespace MasakMasak.Gameplay
                 {
                     if (slot != null)
                     {
+                        slot.OnOrderServed += HandleOrderServed;
                         slot.OnCustomerLeft += HandleCustomerLeft;
                     }
                 }
@@ -208,6 +227,11 @@ namespace MasakMasak.Gameplay
 
         public void StartGame()
         {
+            StartGameInternal(true);
+        }
+
+        private void StartGameInternal(bool showRecipeBook)
+        {
             if (isGameActive) return;
 
             isGameActive = true;
@@ -219,7 +243,8 @@ namespace MasakMasak.Gameplay
             SetGroup(dialogueGroup, 0f, false);
             SetGroup(gameplayGroup, 1f, true);
             RecipeBookUI recipeBook = RecipeBookUI.EnsureOnGameplay(gameplayGroup);
-            if (recipeBook != null)
+            PauseMenuUI.EnsureOnGameplay(gameplayGroup);
+            if (showRecipeBook && recipeBook != null)
             {
                 recipeBook.Show(null);
             }
@@ -374,16 +399,21 @@ namespace MasakMasak.Gameplay
             return true;
         }
 
+        private void HandleOrderServed(CustomerSlot slot)
+        {
+            if (!isGameActive) return;
+
+            customersServed++;
+            currentCoins += 25;
+            UpdateHud();
+        }
+
         private void HandleCustomerLeft(CustomerSlot slot, bool wasSatisfied)
         {
             if (!isGameActive) return;
 
             if (wasSatisfied)
             {
-                customersServed++;
-                currentCoins += 25;
-                UpdateHud();
-
                 if (customersServed >= targetCustomers)
                 {
                     LevelVictory();

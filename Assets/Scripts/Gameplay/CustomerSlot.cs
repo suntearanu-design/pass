@@ -48,6 +48,7 @@ namespace MasakMasak.Gameplay
             (customerImage != null ? customerImage.transform : transform);
 
         public event System.Action<CustomerSlot, bool> OnCustomerLeft; // (slot, wasSatisfied)
+        public event System.Action<CustomerSlot> OnOrderServed;
 
         private void Awake()
         {
@@ -243,6 +244,7 @@ namespace MasakMasak.Gameplay
             isServeReserved = false;
             isLeaving = true;
             AudioManager.EnsureInstance().PlayCoin();
+            OnOrderServed?.Invoke(this);
             activeAnimRoutine = StartCoroutine(ServeRoutine());
         }
 

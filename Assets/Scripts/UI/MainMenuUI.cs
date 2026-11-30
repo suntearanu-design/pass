@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -10,6 +11,7 @@ namespace MasakMasak.UI
     {
         [SerializeField] private Button playButton;
         [SerializeField] private Button saveButton;
+        [SerializeField] private Button loadButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button quitButton;
         [SerializeField] private CanvasGroup menuPanelGroup;
@@ -22,10 +24,12 @@ namespace MasakMasak.UI
 
         private void Awake()
         {
-            buttons = new[] { playButton, saveButton, settingsButton, quitButton };
+            EnsureLoadButton();
+            buttons = new[] { playButton, saveButton, loadButton, settingsButton, quitButton };
 
             if (playButton != null) playButton.onClick.AddListener(OnPlayClick);
             if (saveButton != null) saveButton.onClick.AddListener(OnSaveClick);
+            if (loadButton != null) loadButton.onClick.AddListener(OnLoadClick);
             if (settingsButton != null) settingsButton.onClick.AddListener(OnSettingsClick);
             if (quitButton != null) quitButton.onClick.AddListener(OnQuitClick);
 
@@ -33,6 +37,40 @@ namespace MasakMasak.UI
 
             if (saveMenu != null) saveMenu.MainMenu = this;
             if (settingsMenu != null) settingsMenu.MainMenu = this;
+        }
+
+        private void EnsureLoadButton()
+        {
+            if (loadButton != null || saveButton == null) return;
+
+            Transform group = saveButton.transform.parent;
+            if (group == null) return;
+
+            VerticalLayoutGroup vlg = group.GetComponent<VerticalLayoutGroup>();
+            if (vlg != null)
+            {
+                vlg.spacing = 10f;
+            }
+
+            GameObject loadGo = Instantiate(saveButton.gameObject, group, false);
+            loadGo.name = "LoadButton";
+            loadGo.transform.SetSiblingIndex(saveButton.transform.GetSiblingIndex() + 1);
+
+            loadButton = loadGo.GetComponent<Button>();
+            loadButton.onClick.RemoveAllListeners();
+
+            TextMeshProUGUI label = loadGo.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (label != null) label.text = "LOAD";
+
+            // Perkecil tinggi tiap tombol sedikit agar 5 tombol muat rapi di MainPanel
+            for (int i = 0; i < group.childCount; i++)
+            {
+                LayoutElement le = group.GetChild(i).GetComponent<LayoutElement>();
+                if (le != null && le.preferredHeight > 74f)
+                {
+                    le.preferredHeight = 72f;
+                }
+            }
         }
 
         private IEnumerator Start()
@@ -109,11 +147,23 @@ namespace MasakMasak.UI
         {
             if (saveMenu != null)
             {
-                saveMenu.Open();
+                saveMenu.Open(false);
             }
             else
             {
                 Debug.LogError("[MainMenu] Save menu is not wired.");
+            }
+        }
+
+        private void OnLoadClick()
+        {
+            if (saveMenu != null)
+            {
+                saveMenu.Open(true);
+            }
+            else
+            {
+                Debug.LogError("[MainMenu] Save menu is not wired for Load.");
             }
         }
 
